@@ -307,6 +307,8 @@ h1,.part b,.q{font-family:Georgia,'Times New Roman',serif;letter-spacing:.01em}
 <button class="btn" id="ncheck" hidden>Periksa</button>
 </div>
 <div id="nfb" role="status" aria-live="polite"></div>
+<div id="nnote" hidden style="margin-top:10px;font-size:.85rem;color:var(--muted)"></div>
+<div id="ndebug" style="margin-top:10px;font-size:.75rem;color:var(--muted);word-break:break-word"></div>
 <div class="row" style="margin-top:12px"><button class="btn" id="nnext" hidden>Lanjut</button></div>
 </div>
 <div class="card end" id="ndone" hidden>
@@ -572,12 +574,17 @@ function tab(n){
 function setDir(en){
  dirEnId=en;$("d1").setAttribute("aria-pressed",en);$("d2").setAttribute("aria-pressed",!en);start(all());
 }
-$("t1").onclick=function(){tab(1)};$("t2").onclick=function(){tab(2)};$("t3").onclick=function(){tab(3);try{$("ans").focus()}catch(e){}};$("t4").onclick=function(){tab(4)};
+$("t1").onclick=function(){tab(1)};$("t2").onclick=function(){tab(2)};$("t3").onclick=function(){tab(3);try{$("ans").focus()}catch(e){}};$("t4").onclick=function(){tab(4);if(window.vnHint)vnHint()};
 $("d1").onclick=function(){setDir(true)};$("d2").onclick=function(){setDir(false)};
 $("check").onclick=check;$("next").onclick=next;
 (function(){
  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(!SR){$("t4").hidden=true;return}
+ var isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+ var standalone=(window.navigator.standalone===true)||(window.matchMedia&&window.matchMedia("(display-mode: standalone)").matches);
+ var timer=null,hardT=null,VER="voice-4",dlog=[];
+ var elMic=$("nmic"),elDbg=$("ndebug"),elFb=$("nfb"),elHeard=$("nheard"),elCheck=$("ncheck");
+ var dbgQ=false;
+ function dbg(m){dlog.push(m);if(dlog.length>8)dlog.shift();if(dbgQ)return;dbgQ=true;requestAnimationFrame(function(){dbgQ=false;elDbg.textContent="Status ("+VER+"): "+dlog.join(" → ")})}
  var nEn=true,nOrder=[],ni=0,nRight=0,nWrong=[],nAns=false,heard="",rec=null,on=false;
  function sq(x){return x.replace(/\s+/g,"")}
  function okV(v,d){
@@ -586,9 +593,21 @@ $("check").onclick=check;$("next").onclick=next;
   list.forEach(function(x){alts.push(x);x.split("/").forEach(function(p){if(p.trim())alts.push(p)})});
   return alts.some(function(a){return sq(f(a))===t});
  }
- function label(){$("nmic").textContent=on?"⏹ Mendengarkan… (tekan untuk berhenti)":(heard?"🎤 Rekam ulang":"🎤 Rekam jawaban")}
- function say(m,cls){$("nfb").className=cls||"";$("nfb").textContent=m}
- window.vnStop=function(){if(rec){try{rec.abort()}catch(e){}}on=false;rec=null;label()};
+ function label(){elMic.textContent=on?"⏹ Mendengarkan… (tekan untuk berhenti)":(heard?"🎤 Rekam ulang":"🎤 Rekam jawaban")}
+ function say(m,cls){elFb.className=cls||"";elFb.textContent=m}
+ function hint(){
+  var n=$("nnote"),m="";
+  if(!SR)m="Browser ini tidak mendukung pengenalan suara. Buka web ini lewat Chrome (Android) atau Safari (iPhone), bukan lewat aplikasi lain.";
+  else if(isIOS&&standalone)m="Kamu membuka lewat ikon homescreen. Di iPhone, pengenalan suara sering tidak jalan di mode ini. Coba buka vaynee.vercel.app lewat Safari.";
+  else if(isIOS)m="Di iPhone, aktifkan Dikte di Pengaturan > Umum > Papan Ketik, dan izinkan mikrofon untuk Safari.";
+  n.textContent=m;n.hidden=!m;
+ }
+ window.vnHint=function(){hint();dbg(SR?"siap":"tidak didukung")};
+ function clearT(){if(timer){clearTimeout(timer);timer=null}if(hardT){clearTimeout(hardT);hardT=null}}
+ function releaseTTS(){if(window.speechSynthesis){try{speechSynthesis.cancel()}catch(e){}}}
+ window.vnStop=function(){clearT();var r=rec;rec=null;on=false;if(r){try{r.abort()}catch(e){}}label()};
+ document.addEventListener("visibilitychange",function(){if(document.hidden&&on)vnStop()});
+ window.addEventListener("pagehide",function(){if(on)vnStop()});
  function nShow(){
   nAns=false;heard="";var d=D[nOrder[ni]];
   $("npos").textContent="Kata "+(ni+1)+" dari "+nOrder.length;
@@ -607,26 +626,43 @@ $("check").onclick=check;$("next").onclick=next;
   ni=0;nRight=0;nWrong=[];
   $("ndone").hidden=true;$("ncard").hidden=false;nShow();
  };
- $("nmic").onclick=function(){
+ elMic.onclick=function(){
   if(nAns)return;
+  if(!SR){hint();say("Pengenalan suara tidak tersedia di browser ini.","fb no");return}
   if(on){vnStop();return}
+  var r;
   try{
-   rec=new SR();rec.lang=nEn?"id-ID":"en-US";rec.interimResults=false;rec.maxAlternatives=5;rec.continuous=false;
-   rec.onresult=function(e){
-    var r=e.results[0],best=r[0].transcript,d=D[nOrder[ni]];
-    for(var k=0;k<r.length;k++){if(okV(r[k].transcript,d)){best=r[k].transcript;break}}
+   releaseTTS();
+   r=new SR();rec=r;on=true;
+   r.lang=nEn?"id-ID":"en-US";r.interimResults=false;r.maxAlternatives=5;r.continuous=false;
+   r.onstart=function(){if(rec!==r)return;dbg("mulai");say("Mendengarkan… silakan bicara.","");clearT();timer=setTimeout(function(){if(on&&rec===r){vnStop();say("Tidak ada suara yang masuk. Pastikan mikrofon diizinkan, lalu coba lagi.","fb no")}},10000)};
+   r.onaudiostart=function(){if(rec===r)dbg("mikrofon aktif")};
+   r.onspeechstart=function(){if(rec===r)dbg("suara terdeteksi")};
+   r.onspeechend=function(){if(rec===r)dbg("selesai bicara")};
+   r.onresult=function(e){
+    if(rec!==r)return;
+    clearT();dbg("hasil diterima");
+    var rs=e.results[0],best=rs[0].transcript,d=D[nOrder[ni]];
+    for(var k=0;k<rs.length;k++){if(okV(rs[k].transcript,d)){best=rs[k].transcript;break}}
     heard=best.replace(/[.!?]+$/,"");
-    $("nheard").textContent="Terdengar: "+heard;$("nheard").style.color="var(--ink)";
-    $("ncheck").hidden=false;say("");
+    elHeard.textContent="Terdengar: "+heard;elHeard.style.color="var(--ink)";
+    elCheck.hidden=false;say("");
    };
-   rec.onerror=function(e){
-    if(e.error==="not-allowed"||e.error==="service-not-allowed")say("Izin mikrofon ditolak. Aktifkan mikrofon untuk situs ini di pengaturan browser.","fb no");
+   r.onnomatch=function(){if(rec!==r)return;clearT();dbg("tidak dikenali");say("Suara tidak dikenali. Coba ucapkan lebih jelas.","fb no")};
+   r.onerror=function(e){
+    if(rec!==r)return;
+    clearT();dbg("error: "+e.error);
+    if(e.error==="not-allowed"||e.error==="service-not-allowed")say("Mikrofon diblokir (kode: "+e.error+"). Izinkan mikrofon untuk situs ini di pengaturan browser"+(isIOS&&standalone?", atau buka lewat Safari, bukan ikon homescreen":"")+".","fb no");
     else if(e.error==="no-speech")say("Suara tidak terdengar. Coba lagi.","fb no");
-    else if(e.error!=="aborted")say("Pengenalan suara gagal. Coba lagi.","fb no");
+    else if(e.error==="network")say("Pengenalan suara butuh internet. Cek koneksimu (kode: network).","fb no");
+    else if(e.error==="audio-capture")say("Mikrofon tidak terdeteksi (kode: audio-capture).","fb no");
+    else if(e.error!=="aborted")say("Pengenalan suara gagal (kode: "+e.error+"). Coba lagi.","fb no");
    };
-   rec.onend=function(){on=false;rec=null;label()};
-   rec.start();on=true;label();say("");
-  }catch(e){on=false;rec=null;label();say("Pengenalan suara tidak bisa dimulai di browser ini.","fb no")}
+   r.onend=function(){if(rec!==r)return;dbg("berhenti");clearT();on=false;rec=null;label()};
+   label();
+   r.start();dbg("start() dipanggil");
+   hardT=setTimeout(function(){if(on&&rec===r){vnStop();say("Mikrofon tidak merespons. Periksa izin mikrofon lalu coba lagi.","fb no")}},30000);
+  }catch(e){dbg("gagal: "+(e&&e.name||"?"));clearT();on=false;rec=null;label();say("Pengenalan suara tidak bisa dimulai di browser ini.","fb no")}
  };
  $("ncheck").onclick=function(){
   if(nAns||!heard)return;
