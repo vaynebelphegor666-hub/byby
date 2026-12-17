@@ -303,7 +303,7 @@ h1,.part b,.q{font-family:Georgia,'Times New Roman',serif;letter-spacing:.01em}
 <div class="q" id="nprompt"></div>
 <div id="nheard" aria-live="polite" style="margin:12px 0;padding:12px;border:1.5px solid var(--line);border-radius:10px;min-height:48px;color:var(--muted)"></div>
 <div class="row">
-<button class="btn alt" id="nmic">🎤 Rekam jawaban</button>
+<button class="btn alt" id="nmic" style="-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:none">🎤 Rekam jawaban</button>
 <button class="btn" id="ncheck" hidden>Periksa</button>
 </div>
 <div id="nfb" role="status" aria-live="polite"></div>
@@ -593,7 +593,7 @@ $("check").onclick=check;$("next").onclick=next;
   list.forEach(function(x){alts.push(x);x.split("/").forEach(function(p){if(p.trim())alts.push(p)})});
   return alts.some(function(a){return sq(f(a))===t});
  }
- function label(){elMic.textContent=on?"⏹ Mendengarkan… (tekan untuk berhenti)":(heard?"🎤 Rekam ulang":"🎤 Rekam jawaban")}
+ function label(){elMic.textContent=on?"🎙️ Mendengarkan… (lepas untuk selesai)":(heard?"🎤 Tahan untuk rekam ulang":"🎤 Tahan untuk bicara")}
  function say(m,cls){elFb.className=cls||"";elFb.textContent=m}
  function hint(){
   var n=$("nnote"),m="";
@@ -605,7 +605,7 @@ $("check").onclick=check;$("next").onclick=next;
  window.vnHint=function(){hint();dbg(SR?"siap":"tidak didukung")};
  function clearT(){if(timer){clearTimeout(timer);timer=null}if(hardT){clearTimeout(hardT);hardT=null}}
  function releaseTTS(){if(window.speechSynthesis){try{speechSynthesis.cancel()}catch(e){}}}
- window.vnStop=function(){clearT();var r=rec;rec=null;on=false;if(r){try{r.abort()}catch(e){}}label()};
+ window.vnStop=function(){holding=false;clearT();var r=rec;rec=null;on=false;if(r){try{r.abort()}catch(e){}}label()};
  document.addEventListener("visibilitychange",function(){if(document.hidden&&on)vnStop()});
  window.addEventListener("pagehide",function(){if(on)vnStop()});
  function nShow(){
@@ -615,7 +615,7 @@ $("check").onclick=check;$("next").onclick=next;
   $("nprog").style.width=(ni/nOrder.length*100)+"%";
   $("nask").textContent=nEn?"Ucapkan bahasa Indonesia dari:":"Ucapkan bahasa Inggris dari:";
   $("nprompt").textContent=nEn?d[0].join(" / "):d[1].join(" / ");
-  $("nheard").textContent="Tekan Rekam, lalu ucapkan jawabanmu.";$("nheard").style.color="var(--muted)";
+  $("nheard").textContent="Tahan tombol mikrofon sambil mengucapkan jawabanmu.";$("nheard").style.color="var(--muted)";
   $("nfb").innerHTML="";$("nfb").className="";
   $("nmic").hidden=false;$("ncheck").hidden=true;$("nnext").hidden=true;label();
  }
@@ -626,10 +626,11 @@ $("check").onclick=check;$("next").onclick=next;
   ni=0;nRight=0;nWrong=[];
   $("ndone").hidden=true;$("ncard").hidden=false;nShow();
  };
- elMic.onclick=function(){
+ var holding=false,holdAt=0,holdPid=null;
+ function begin(){
   if(nAns)return;
   if(!SR){hint();say("Pengenalan suara tidak tersedia di browser ini.","fb no");return}
-  if(on){vnStop();return}
+  if(on)return;
   var r;
   try{
    releaseTTS();
@@ -661,9 +662,31 @@ $("check").onclick=check;$("next").onclick=next;
    r.onend=function(){if(rec!==r)return;dbg("berhenti");clearT();on=false;rec=null;label()};
    label();
    r.start();dbg("start() dipanggil");
+   if(!holding){try{r.abort()}catch(e){}}
    hardT=setTimeout(function(){if(on&&rec===r){vnStop();say("Mikrofon tidak merespons. Periksa izin mikrofon lalu coba lagi.","fb no")}},30000);
   }catch(e){dbg("gagal: "+(e&&e.name||"?"));clearT();on=false;rec=null;label();say("Pengenalan suara tidak bisa dimulai di browser ini.","fb no")}
- };
+ }
+ function end(){
+  if(!holding)return;holding=false;holdPid=null;
+  if(!on||!rec)return;
+  if(Date.now()-holdAt<350){vnStop();say("Tahan tombol sambil bicara, lepas setelah selesai.","fb no");return}
+  var r=rec;clearT();dbg("dilepas");
+  try{r.stop()}catch(e){vnStop()}
+  hardT=setTimeout(function(){if(on&&rec===r){vnStop();say("Suara tidak terdengar. Coba lagi.","fb no")}},6000);
+ }
+ elMic.addEventListener("pointerdown",function(e){
+  if(e.pointerType==="mouse"&&e.button!==0)return;
+  e.preventDefault();holding=true;holdAt=Date.now();holdPid=e.pointerId;
+  try{elMic.setPointerCapture(e.pointerId)}catch(x){}
+  begin();
+ });
+ elMic.addEventListener("pointerup",end);
+ elMic.addEventListener("pointercancel",end);
+ elMic.addEventListener("lostpointercapture",end);
+ elMic.addEventListener("contextmenu",function(e){e.preventDefault()});
+ elMic.addEventListener("keydown",function(e){if((e.key===" "||e.key==="Enter")&&!e.repeat){e.preventDefault();holding=true;holdAt=Date.now();begin()}});
+ elMic.addEventListener("keyup",function(e){if(e.key===" "||e.key==="Enter"){e.preventDefault();end()}});
+ elMic.addEventListener("click",function(e){e.preventDefault()});
  $("ncheck").onclick=function(){
   if(nAns||!heard)return;
   vnStop();nAns=true;
