@@ -531,6 +531,7 @@ function show(){
  $("ans").value="";$("ans").disabled=false;$("fb").innerHTML="";$("fb").className="";
  $("check").hidden=false;$("show").hidden=false;$("next").hidden=true;
  $("say").hidden=!dirEnId;
+ if(dirEnId)speak(d[0].join('. '),3,true);
  $("ans").focus();
 }
 function accepted(d){return dirEnId?d[1]:expandEn(d[0])}
@@ -566,10 +567,24 @@ function next(){
  } else show();
 }
 function all(){var a=[];for(var k=0;k<D.length;k++)a.push(k);return a}
+// Audio ownership: exactly one mode (1 list, 2 multiple choice, 3 typing, 4 voice note) is "current".
+// Only the current mode may play audio, and switching mode always stops whatever was playing first.
+var curMode=2,AUDIO={seq:0,t:null,hold:0};
+function stopAudio(){
+ AUDIO.seq++;if(AUDIO.t){clearTimeout(AUDIO.t);AUDIO.t=null}
+ if(window.speechSynthesis){try{speechSynthesis.cancel()}catch(e){}}
+}
+function playActive(n){
+ if(AUDIO.hold)return;
+ if(n===2){if(mOrder.length&&!$('mcard').hidden&&!$('msay').hidden)mSay(E[mOrder[mi]][0],2)}
+ else if(n===3){if(order.length&&!$("qcard").hidden&&!$("say").hidden)speak(D[order[i]][0].join('. '),3)}
+}
 function tab(n){
+ stopAudio();curMode=n;
  if(n!==4&&window.vnStop)vnStop();
  $("study").hidden=n!==1;$("mc").hidden=n!==2;$("quiz").hidden=n!==3;$("vq").hidden=true;$("vnote").hidden=n!==4;
  $("t1").setAttribute("aria-selected",n===1);$("t2").setAttribute("aria-selected",n===2);$("t3").setAttribute("aria-selected",n===3);$("t4").setAttribute("aria-selected",n===4);
+ playActive(n);
 }
 function setDir(en){
  dirEnId=en;$("d1").setAttribute("aria-pressed",en);$("d2").setAttribute("aria-pressed",!en);start(all());
@@ -581,7 +596,7 @@ $("check").onclick=check;$("next").onclick=next;
  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
  var isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
  var standalone=(window.navigator.standalone===true)||(window.matchMedia&&window.matchMedia("(display-mode: standalone)").matches);
- var timer=null,hardT=null,VER="voice-5",dlog=[];
+ var timer=null,hardT=null,VER="voice-6",dlog=[];
  var elMic=$("nmic"),elDbg=$("ndebug"),elFb=$("nfb"),elHeard=$("nheard"),elCheck=$("ncheck");
  var dbgQ=false;
  function dbg(m){dlog.push(m);if(dlog.length>8)dlog.shift();if(dbgQ)return;dbgQ=true;requestAnimationFrame(function(){dbgQ=false;elDbg.textContent="Status ("+VER+"): "+dlog.join(" → ")})}
@@ -591,22 +606,179 @@ $("check").onclick=check;$("next").onclick=next;
  // (or been force-discarded), so the OS audio session is never contended. cur = the live recognizer,
  // ignore = its late events must be dropped (cancelled), wantStart = user pressed while the old one was still winding down.
  var st="idle",cur=null,ignore=false,wantStart=false,startT=null,safeT=null;
- function sq(x){return x.replace(/\s+/g,"")}
- function okV(v,d){
-  var list=nEn?d[1]:d[0],f=nEn?normId:norm,alts=[],t=sq(f(v));
-  if(!t)return false;
-  list.forEach(function(x){alts.push(x);x.split("/").forEach(function(p){if(p.trim())alts.push(p)})});
-  return alts.some(function(a){return sq(f(a))===t});
+ // Dictation model. baseSegs = finalized segments from earlier sessions of this attempt, sessSegs = finalized segments of the
+ // live session, liveI = the still-changing partial phrase. Everything is rebuilt from the engine's full result list on each
+ // event (never appended blindly), which is what prevents duplicated words.
+ var baseSegs=[],sessSegs=[],liveI="",fastEnds=0,lastStart=0,paintQ=false;
+
+ /* ---------- text helpers ---------- */
+ function wl(x){return x.toLowerCase().replace(/[^a-z0-9\u00c0-\u024f']+/g," ").trim()}
+ function cutWords(t,n){return t.split(/\s+/).slice(n).join(" ")}
+ // Remove repeated / cumulative / overlapping segments (engines sometimes re-emit the same words).
+ function tidy(segs){
+  var out=[];
+  segs.forEach(function(sg){
+   var n=wl(sg.t);if(!n)return;
+   var last=out.length?out[out.length-1]:null,ln=last?wl(last.t):"";
+   if(last){
+    if(n===ln)return;
+    if(ln.length>=3&&n.indexOf(ln+" ")===0){out[out.length-1]=sg;return}
+    if(ln.indexOf(n+" ")===0)return;
+    var lw=ln.split(" "),nw=n.split(" "),mx=Math.min(lw.length,nw.length,6),cut=0;
+    for(var k=mx;k>=2;k--){if(lw.slice(-k).join(" ")===nw.slice(0,k).join(" ")){cut=k;break}}
+    if(cut){
+     var c=cut;sg={t:cutWords(sg.t,c),alts:sg.alts.map(function(a){return cutWords(a,c)})};
+     if(!sg.t.trim())return;
+    }
+   }
+   out.push(sg);
+  });
+  return out;
  }
+ function txt(segs){return segs.map(function(x){return x.t}).join(" ").replace(/\s+/g," ").trim()}
+ function allSegs(withLive){
+  var a=baseSegs.concat(sessSegs);
+  if(withLive&&liveI)a=a.concat([{t:liveI,alts:[liveI]}]);
+  return tidy(a);
+ }
+ function commit(){
+  var add=sessSegs.slice();if(liveI)add.push({t:liveI,alts:[liveI]});
+  baseSegs=tidy(baseSegs.concat(add));sessSegs=[];liveI="";
+ }
+ function resetDictation(){baseSegs=[];sessSegs=[];liveI="";heard=""}
+
+ /* ---------- tolerant matching (never rewrites what the user said) ---------- */
+ var HG=[["their","there","theyre"],["two","too"],["write","right","rite"],["new","knew"],["no","know"],["see","sea"],["be","bee"],["by","buy","bye"],["for","four","fore"],["hear","here"],["one","won"],["son","sun"],["whole","hole"],["wait","weight"],["weather","whether"],["which","witch"],["would","wood"],["meet","meat"],["peace","piece"],["plane","plain"],["sale","sail"],["tail","tale"],["wear","where","ware"],["made","maid"],["mail","male"],["pair","pear","pare"],["flower","flour"],["break","brake"],["steel","steal"],["eight","ate"],["sell","cell"],["sent","cent","scent"],["dear","deer"],["dye","die"],["fair","fare"],["hair","hare"],["bear","bare"],["our","hour"],["night","knight"],["peak","peek"],["role","roll"],["course","coarse"],["red","read"],["threw","through"],["board","bored"],["mind","mined"],["wine","whine"],["allowed","aloud"],["thrown","throne"],["wore","war"],["sight","site","cite"]],HOMO={};
+ HG.forEach(function(g){g.forEach(function(w){HOMO[w]=g[0]})});
+ function canonEn(x){
+  x=x.toLowerCase().replace(/[’‘`´]/g,"'");
+  x=x.replace(/\bcan't\b/g,"can not").replace(/\bwon't\b/g,"will not").replace(/\bshan't\b/g,"shall not").replace(/\bain't\b/g,"is not")
+   .replace(/n't\b/g," not").replace(/'m\b/g," am").replace(/'re\b/g," are").replace(/'ll\b/g," will").replace(/'ve\b/g," have").replace(/'d\b/g," would")
+   .replace(/\blet's\b/g,"let us").replace(/\b(it|that|what|he|she|there|here|who|how|where)'s\b/g,"$1 is")
+   .replace(/\bgonna\b/g,"going").replace(/\bwanna\b/g,"want").replace(/\bgotta\b/g,"got").replace(/\bcannot\b/g,"can not");
+  var w=x.replace(/[^a-z0-9\s]/g," ").split(/\s+/).filter(function(t){return t&&!/^(a|an|the|to)$/.test(t)});
+  return w.map(function(t){return HOMO[t]||t}).join(" ");
+ }
+ var IDM={"nggak":"tidak","enggak":"tidak","ngga":"tidak","gak":"tidak","ga":"tidak","udah":"sudah","sama2":"sama sama"};
+ function canonId(x){
+  return x.toLowerCase().replace(/[^a-z0-9\s]/g," ").split(/\s+/).filter(Boolean).map(function(t){return IDM[t]||t}).join(" ");
+ }
+ function canon(x){return nEn?canonId(x):canonEn(x)}
+ function lev(a,b,cap){
+  var m=a.length,n=b.length;if(Math.abs(m-n)>cap)return cap+1;
+  var prev=[],cur2=[],i,j;for(j=0;j<=n;j++)prev[j]=j;
+  for(i=1;i<=m;i++){
+   cur2[0]=i;var rowMin=i;
+   for(j=1;j<=n;j++){
+    cur2[j]=Math.min(prev[j]+1,cur2[j-1]+1,prev[j-1]+(a.charCodeAt(i-1)===b.charCodeAt(j-1)?0:1));
+    if(cur2[j]<rowMin)rowMin=cur2[j];
+   }
+   if(rowMin>cap)return cap+1;
+   var t=prev;prev=cur2;cur2=t;
+  }
+  return prev[n];
+ }
+ // Rough English sound key: tolerant of th/t/d, v/f, z/s, sh/s, silent letters, vowel quality (typical accent variation).
+ function phon(w){
+  w=w.toLowerCase().replace(/[^a-z]/g,"");if(!w)return "";
+  w=w.replace(/^kn/,"n").replace(/^wr/,"r").replace(/^ps/,"s").replace(/^wh/,"w").replace(/ph/g,"f").replace(/ck/g,"k").replace(/gh/g,"")
+   .replace(/tch/g,"ch").replace(/dg/g,"j").replace(/th/g,"t").replace(/sh/g,"s").replace(/c(?=[eiy])/g,"s").replace(/c/g,"k").replace(/q/g,"k")
+   .replace(/x/g,"ks").replace(/z/g,"s").replace(/v/g,"f");
+  var f=w.charAt(0),rest=w.slice(1).replace(/[aeiouy]/g,"");
+  return (f+rest).replace(/(.)\1+/g,"$1");
+ }
+ function affixDiff(x,y){ // legal/illegal, expensive/inexpensive: a longer word that merely adds a prefix/suffix is a different word
+  var sh=x.length<y.length?x:y,lg=x.length<y.length?y:x;
+  return lg.length-sh.length>=2&&(lg.slice(-sh.length)===sh||lg.slice(0,sh.length)===sh);
+ }
+ function tokOk(x,y){
+  if(x===y)return true;
+  var m=Math.max(x.length,y.length);if(m<4||affixDiff(x,y))return false;
+  if(m>=5&&lev(x,y,1)<=1)return true;
+  if(nEn)return false;
+  var p=phon(x);return p.length>=3&&p===phon(y);
+ }
+ // 2 = same, 1 = close enough (pronunciation / small recognition slip), 0 = different
+ function cmp(c,a){
+  var A=c.replace(/ /g,""),B=a.replace(/ /g,"");
+  if(!A||!B)return 0;
+  if(A===B)return 2;
+  var L=Math.max(A.length,B.length),tol=L<5?0:(L<10?1:(L<16?2:3));
+  if(c.indexOf(" ")<0&&a.indexOf(" ")<0&&affixDiff(A,B))return 0;
+  if(tol&&lev(A,B,tol)<=tol)return 1;
+  var ta=c.split(" "),tb=a.split(" ");
+  if(ta.length===tb.length){
+   var all=true;for(var k=0;k<ta.length;k++){if(!tokOk(ta[k],tb[k])){all=false;break}}
+   if(all)return 1;
+  }
+  return 0;
+ }
+ function expected(d){
+  var list=nEn?d[1]:expandEn(d[0]),alts=[];
+  list.forEach(function(x){alts.push(x);x.split("/").forEach(function(p){if(p.trim())alts.push(p)})});
+  return alts;
+ }
+ function judge(cands,d){
+  var ex=expected(d).map(canon).filter(Boolean),bestS=0,bestC=null;
+  cands.forEach(function(c){
+   var cc=canon(c);if(!cc)return;
+   for(var k=0;k<ex.length;k++){var sc=cmp(cc,ex[k]);if(sc>bestS){bestS=sc;bestC=c}if(bestS===2)return}
+  });
+  return {s:bestS,c:bestC};
+ }
+ // The engine's own top transcript first, then the engine's own alternative readings of each segment.
+ function candidates(segs){
+  var out=[],seen={};
+  function add(a){a=a.replace(/\s+/g," ").trim();var k=a.toLowerCase();if(a&&!seen[k]){seen[k]=1;out.push(a)}}
+  add(txt(segs));
+  for(var k=0;k<segs.length&&out.length<24;k++){
+   var al=segs[k].alts||[];
+   for(var m=1;m<al.length;m++)add(segs.map(function(sg,x){return x===k?al[m]:sg.t}).join(" "));
+  }
+  return out;
+ }
+ // Context hints for the recognizer. They only BIAS the engine (where the browser supports it); the transcript is never replaced.
+ function hints(r,d){
+  var ex=expected(d).slice(0,12);
+  try{if(window.SpeechRecognitionPhrase&&"phrases" in r)r.phrases=ex.map(function(t){return new window.SpeechRecognitionPhrase(t,2.0)})}catch(e){}
+  try{
+   var G=window.SpeechGrammarList||window.webkitSpeechGrammarList;
+   if(G){
+    var words=[],seen={};
+    ex.forEach(function(t){t.toLowerCase().replace(/[^a-z' ]/g," ").split(/\s+/).forEach(function(w){if(w.length>1&&!seen[w]){seen[w]=1;words.push(w)}})});
+    if(words.length){var g=new G();g.addFromString("#JSGF V1.0; grammar hints; public <hint> = "+words.slice(0,40).join(" | ")+" ;",0.4);r.grammars=g}
+   }
+  }catch(e){}
+ }
+
+ /* ---------- UI ---------- */
  function isOn(){return st==="starting"||st==="listening"||(st==="stopping"&&!ignore)}
  function label(){elMic.textContent=isOn()?"🎙️ Mendengarkan… (lepas untuk selesai)":(heard?"🎤 Tahan untuk rekam ulang":"🎤 Tahan untuk bicara")}
  function say(m,cls){elFb.className=cls||"";elFb.textContent=m}
+ // Live transcript: finalized words in full ink, the still-changing partial phrase dimmed. Painted at most once per frame.
+ function paint(){
+  if(paintQ)return;paintQ=true;
+  requestAnimationFrame(function(){
+   paintQ=false;
+   if(!heard)return;
+   var fin=txt(tidy(baseSegs.concat(sessSegs))),it=liveI;
+   elHeard.textContent="";
+   elHeard.appendChild(document.createTextNode("Terdengar: "+fin+(fin&&it?" ":"")));
+   if(it){var sp=document.createElement("span");sp.style.opacity=".6";sp.textContent=it;elHeard.appendChild(sp)}
+   elHeard.style.color="var(--ink)";
+  });
+ }
  function hint(){
   var n=$("nnote"),m="";
   if(!SR)m="Browser ini tidak mendukung pengenalan suara. Buka web ini lewat Chrome (Android) atau Safari (iPhone), bukan lewat aplikasi lain.";
   else if(isIOS&&standalone)m="Kamu membuka lewat ikon homescreen. Di iPhone, pengenalan suara sering tidak jalan di mode ini. Coba buka vaynee.vercel.app lewat Safari.";
   else if(isIOS)m="Di iPhone, aktifkan Dikte di Pengaturan > Umum > Papan Ketik, dan izinkan mikrofon untuk Safari.";
   n.textContent=m;n.hidden=!m;
+  try{ // only reads the current permission state; never triggers a prompt
+   if(SR&&navigator.permissions&&navigator.permissions.query)navigator.permissions.query({name:"microphone"}).then(function(p){
+    if(p&&p.state==="denied"){n.textContent="Izin mikrofon untuk situs ini sedang ditolak. Izinkan mikrofon di pengaturan browser, lalu muat ulang halaman.";n.hidden=false}
+   }).catch(function(){});
+  }catch(e){}
  }
  window.vnHint=function(){hint();dbg(SR?"siap":"tidak didukung")};
  function clearT(){
@@ -615,7 +787,7 @@ $("check").onclick=check;$("next").onclick=next;
   if(startT){clearTimeout(startT);startT=null}
   if(safeT){clearTimeout(safeT);safeT=null}
  }
- function releaseTTS(){if(window.speechSynthesis){try{speechSynthesis.cancel()}catch(e){}}}
+ function releaseTTS(){if(window.stopAudio)stopAudio();else if(window.speechSynthesis){try{speechSynthesis.cancel()}catch(e){}}}
  function detach(r){if(!r)return;r.onstart=r.onaudiostart=r.onspeechstart=r.onspeechend=r.onresult=r.onnomatch=r.onerror=r.onend=null}
  function kill(r){if(!r)return;detach(r);try{r.abort()}catch(e){}}
  var holding=false,holdAt=0,holdPid=null;
@@ -627,7 +799,7 @@ $("check").onclick=check;$("next").onclick=next;
  }
  // Engine never reported "end" (silent WebKit hang): force-discard it so the next press always gets a fresh one.
  function discardNow(){
-  var r=cur;clearT();cur=null;kill(r);
+  var r=cur;clearT();commit();cur=null;kill(r);
   st="idle";ignore=false;label();
   if(wantStart){wantStart=false;if(holding)launch(false)}
  }
@@ -648,7 +820,7 @@ $("check").onclick=check;$("next").onclick=next;
  window.addEventListener("pagehide",function(){if(st!=="idle")vnStop()});
  function nShow(){
   vnStop();
-  nAns=false;heard="";var d=D[nOrder[ni]];
+  nAns=false;resetDictation();var d=D[nOrder[ni]];
   $("npos").textContent="Kata "+(ni+1)+" dari "+nOrder.length;
   $("nscore").textContent="Benar: "+nRight;
   $("nprog").style.width=(ni/nOrder.length*100)+"%";
@@ -666,50 +838,67 @@ $("check").onclick=check;$("next").onclick=next;
   $("ndone").hidden=true;$("ncard").hidden=false;nShow();
  };
  function launch(isRetry){
-  var r,got=false;
+  var r,got=false,fatal=false;
   try{
    releaseTTS();
    r=new SR();cur=r;st="starting";ignore=false;
-   r.lang=nEn?"id-ID":"en-US";r.interimResults=false;r.maxAlternatives=5;r.continuous=false;
+   r.lang=nEn?"id-ID":"en-US";r.interimResults=true;r.maxAlternatives=5;r.continuous=true;
+   hints(r,D[nOrder[ni]]);
    function alive(){if(startT){clearTimeout(startT);startT=null}}
    r.onstart=function(){
     if(cur!==r||ignore)return;
     alive();dbg("mulai");
-    if(st==="starting"){st="listening";clearT();say("Mendengarkan… silakan bicara.","");timer=setTimeout(function(){if(cur===r&&st==="listening"){vnStop();say("Tidak ada suara yang masuk. Pastikan mikrofon diizinkan, lalu coba lagi.","fb no")}},10000)}
+    if(st==="starting"){st="listening";clearT();say("Mendengarkan… silakan bicara.","");timer=setTimeout(function(){if(cur===r&&st==="listening"&&!heard){vnStop();say("Tidak ada suara yang masuk. Pastikan mikrofon diizinkan, lalu coba lagi.","fb no")}},10000)}
    };
    r.onaudiostart=function(){if(cur===r&&!ignore){alive();dbg("mikrofon aktif")}};
    r.onspeechstart=function(){if(cur===r&&!ignore)dbg("suara terdeteksi")};
    r.onspeechend=function(){if(cur===r&&!ignore)dbg("selesai bicara")};
    r.onresult=function(e){
     if(cur!==r||ignore)return;
-    got=true;clearT();dbg("hasil diterima");
-    var rs=e.results[0],best=rs[0].transcript,d=D[nOrder[ni]];
-    for(var k=0;k<rs.length;k++){if(okV(rs[k].transcript,d)){best=rs[k].transcript;break}}
-    heard=best.replace(/[.!?]+$/,"");
-    elHeard.textContent="Terdengar: "+heard;elHeard.style.color="var(--ink)";
-    elCheck.hidden=false;say("");
-    armSafe(r);
+    got=true;alive();
+    if(timer){clearTimeout(timer);timer=null}if(hardT){clearTimeout(hardT);hardT=null}
+    // Rebuild from the engine's complete result list for this session: no appending, so no duplicated words.
+    var segs=[],it="",rs=e.results;
+    for(var k=0;k<rs.length;k++){
+     var res=rs[k],t0=res[0]&&res[0].transcript?res[0].transcript.trim():"";
+     if(!t0)continue;
+     if(res.isFinal){var al=[];for(var m=0;m<res.length;m++)if(res[m]&&res[m].transcript)al.push(res[m].transcript.trim());segs.push({t:t0,alts:al})}
+     else it+=(it?" ":"")+t0;
+    }
+    sessSegs=segs;liveI=it;
+    var all2=allSegs(true);heard=txt(all2);
+    if(heard){elCheck.hidden=false;if(elFb.textContent)say("");paint();if(!isOn())label()}
+    if(st==="stopping")armSafe(r);
    };
-   r.onnomatch=function(){if(cur!==r||ignore)return;got=true;clearT();dbg("tidak dikenali");say("Suara tidak dikenali. Coba ucapkan lebih jelas.","fb no");armSafe(r)};
+   r.onnomatch=function(){if(cur!==r||ignore)return;got=true;dbg("tidak dikenali");if(!heard)say("Suara tidak dikenali. Coba ucapkan lebih jelas.","fb no");if(st==="stopping")armSafe(r)};
    r.onerror=function(e){
     if(cur!==r||ignore)return;
-    got=true;clearT();dbg("error: "+e.error);
-    if(e.error==="not-allowed"||e.error==="service-not-allowed")say("Mikrofon diblokir (kode: "+e.error+"). Izinkan mikrofon untuk situs ini di pengaturan browser"+(isIOS&&standalone?", atau buka lewat Safari, bukan ikon homescreen":"")+".","fb no");
-    else if(e.error==="no-speech")say("Suara tidak terdengar. Coba lagi.","fb no");
-    else if(e.error==="network")say("Pengenalan suara butuh internet. Cek koneksimu (kode: network).","fb no");
-    else if(e.error==="audio-capture")say("Mikrofon tidak terdeteksi (kode: audio-capture).","fb no");
-    else if(e.error!=="aborted")say("Pengenalan suara gagal (kode: "+e.error+"). Coba lagi.","fb no");
-    armSafe(r);
+    got=true;dbg("error: "+e.error);
+    if(e.error==="no-speech"){if(!holding&&!heard)say("Suara tidak terdengar. Coba lagi.","fb no")}
+    else{
+     fatal=true;clearT();
+     if(e.error==="not-allowed"||e.error==="service-not-allowed")say("Mikrofon diblokir (kode: "+e.error+"). Izinkan mikrofon untuk situs ini di pengaturan browser"+(isIOS&&standalone?", atau buka lewat Safari, bukan ikon homescreen":"")+".","fb no");
+     else if(e.error==="network")say("Pengenalan suara butuh internet. Cek koneksimu (kode: network).","fb no");
+     else if(e.error==="audio-capture")say("Mikrofon tidak terdeteksi (kode: audio-capture).","fb no");
+     else if(e.error!=="aborted")say("Pengenalan suara gagal (kode: "+e.error+"). Coba lagi.","fb no");
+    }
+    if(st==="stopping")armSafe(r);
    };
    r.onend=function(){
     if(cur!==r)return;
     dbg("berhenti");
-    var silent=!got&&!ignore;
+    var fast=Date.now()-lastStart<500;fastEnds=fast?fastEnds+1:0;
+    // The engine closed the session by itself (silence / time limit) while the button is still held:
+    // keep what was recognized and keep listening, so a pause never loses words.
+    var cont=holding&&!ignore&&st==="listening"&&!fatal&&fastEnds<3;
+    var silent=!got&&!ignore&&!heard;
+    commit();
+    if(cont){wantStart=true;dbg("lanjut mendengarkan")}
     settle(r);
-    if(silent)say("Suara tidak terdengar. Coba lagi.","fb no");
+    if(silent&&!cont)say("Suara tidak terdengar. Coba lagi.","fb no");
    };
    label();
-   r.start();dbg("start() dipanggil");
+   lastStart=Date.now();r.start();dbg("start() dipanggil");
    // Engine never reported start/audiostart (silent hang): discard it and retry once with a fresh recognizer.
    startT=setTimeout(function(){
     startT=null;
@@ -730,6 +919,9 @@ $("check").onclick=check;$("next").onclick=next;
   if(nAns)return;
   if(!SR){hint();say("Pengenalan suara tidak tersedia di browser ini.","fb no");return}
   if(st==="starting"||st==="listening")return;
+  // A fresh press starts a fresh attempt (re-record). Words are only carried over when the engine auto-resumes during one hold.
+  resetDictation();fastEnds=0;
+  elHeard.textContent="…";elHeard.style.color="var(--muted)";elCheck.hidden=true;
   if(st==="stopping"){wantStart=true;dbg("menunggu sesi lama selesai");return}
   launch(false);
  }
@@ -741,7 +933,7 @@ $("check").onclick=check;$("next").onclick=next;
   if(Date.now()-holdAt<350){vnStop();say("Tahan tombol sambil bicara, lepas setelah selesai.","fb no");return}
   clearT();dbg("dilepas");st="stopping";
   try{r.stop()}catch(e){vnStop();return}
-  hardT=setTimeout(function(){hardT=null;if(cur===r&&st==="stopping"&&!ignore){ignore=true;say("Suara tidak terdengar. Coba lagi.","fb no");discardNow()}},6000);
+  hardT=setTimeout(function(){hardT=null;if(cur===r&&st==="stopping"&&!ignore){var had=!!heard;discardNow();if(!had)say("Suara tidak terdengar. Coba lagi.","fb no")}},6000);
  }
  elMic.addEventListener("pointerdown",function(e){
   if(e.pointerType==="mouse"&&e.button!==0)return;
@@ -757,18 +949,23 @@ $("check").onclick=check;$("next").onclick=next;
  elMic.addEventListener("keyup",function(e){if(e.key===" "||e.key==="Enter"){e.preventDefault();end()}});
  elMic.addEventListener("click",function(e){e.preventDefault()});
  $("ncheck").onclick=function(){
-  if(nAns||!heard)return;
+  if(nAns)return;
+  var segs=allSegs(true),top=txt(segs);
+  if(!top)return;
+  var d=D[nOrder[ni]],j=judge(candidates(segs),d),ok=j.s>0,ans=(nEn?d[1]:d[0]).join(" / ");
   vnStop();nAns=true;
-  var d=D[nOrder[ni]],ok=okV(heard,d),ans=(nEn?d[1]:d[0]).join(" / ");
+  // If one of the engine's OWN alternative readings is what matched, show that reading; never show the expected text itself.
+  if(ok&&j.c&&j.c!==top){heard=j.c;elHeard.textContent="Terdengar: "+heard;elHeard.style.color="var(--ink)"}
   if(ok)nRight++;else nWrong.push(nOrder[ni]);
   $("nscore").textContent="Benar: "+nRight;
   $("nfb").className="fb "+(ok?"ok":"no");
-  $("nfb").innerHTML=(ok?"Benar!":"Belum tepat.")+" Jawaban: <b>"+ans+"</b>";
+  $("nfb").innerHTML=(ok?"Benar!"+(j.s===1?" (pelafalanmu cukup mirip)":""):"Belum tepat.")+" Jawaban: <b>"+ans+"</b>";
   $("nmic").hidden=true;$("ncheck").hidden=true;$("nnext").hidden=false;$("nnext").focus();
  };
  $("nnext").onclick=function(){
   ni++;
   if(ni>=nOrder.length){
+   vnStop();
    $("nprog").style.width="100%";$("ncard").hidden=true;$("ndone").hidden=false;
    $("nfinal").textContent=nRight+" dari "+nOrder.length;
    $("nfinalmsg").textContent=nWrong.length?"Masih ada "+nWrong.length+" kata yang perlu diulang.":"Semua jawaban benar. Kerja bagus!";
@@ -809,28 +1006,37 @@ var soundOn=false;try{soundOn=localStorage.getItem('david-sound')==='1'}catch(e)
 function applySound(){
  document.body.classList.toggle('nosound',!soundOn);
  var b=document.getElementById('sndToggle');b.textContent=soundOn?'🔊 Suara: Nyala':'🔇 Suara: Mati';b.setAttribute('aria-pressed',String(soundOn));
- if(!soundOn&&window.speechSynthesis){try{speechSynthesis.cancel()}catch(e){}}
+ if(!soundOn)stopAudio();
 }
-function speak(t){
+function speak(t,owner,auto){
  if(!soundOn||!window.speechSynthesis)return;
- try{
-  if(!usVoice)usVoice=pickUSVoice();
-  speechSynthesis.cancel();
-  var u=new SpeechSynthesisUtterance(fixSpeech(t));
-  u.lang='en-US';u.rate=0.9;
-  if(usVoice)u.voice=usVoice;
-  speechSynthesis.speak(u);
- }catch(e){}
+ if(owner!==curMode)return;            // never play audio for a mode that is not on screen
+ if(auto&&AUDIO.hold)return;           // automatic playback is suppressed while a set is being (re)built
+ var ss=window.speechSynthesis,busy=false;
+ try{busy=ss.speaking||ss.pending}catch(e){}
+ stopAudio();var my=AUDIO.seq;
+ function go(){
+  AUDIO.t=null;
+  if(my!==AUDIO.seq||owner!==curMode)return;
+  try{
+   if(!usVoice)usVoice=pickUSVoice();
+   var u=new SpeechSynthesisUtterance(fixSpeech(t));
+   u.lang='en-US';u.rate=0.9;
+   if(usVoice)u.voice=usVoice;
+   ss.speak(u);
+  }catch(e){}
+ }
+ if(busy)AUDIO.t=setTimeout(go,90);else go();   // WebKit drops a speak() issued in the same tick as cancel()
 }
 if(window.speechSynthesis)speechSynthesis.onvoiceschanged=function(){usVoice=pickUSVoice()};
-$("say").onclick=function(){speak(D[order[i]][0].join('. '));$("ans").focus()};
-$("list").onclick=function(e){var b=e.target.closest(".spk");if(b)mSay(D[+b.getAttribute("data-n")][0].join('. '))};
+$("say").onclick=function(){speak(D[order[i]][0].join('. '),3);$("ans").focus()};
+$("list").onclick=function(e){var b=e.target.closest(".spk");if(b)mSay(D[+b.getAttribute("data-n")][0].join('. '),1)};
 $("again").onclick=function(){start(all())};
 function setSet(n){
  for(var q=1;q<=23;q++)$("s"+q).setAttribute("aria-pressed",n===q);
  cur=n;D=SETS[n];
  $("s1").setAttribute("aria-pressed",n===1);$("s2").setAttribute("aria-pressed",n===2);$("s3").setAttribute("aria-pressed",n===3);
- $("search").value="";renderList();E=D.map(function(x){return [x[0][0],x[1][0]]});mStart();start(all());if(window.vnStart)vnStart();tab($("t1").getAttribute("aria-selected")==="true"?1:($("t3").getAttribute("aria-selected")==="true"?3:($("t4").getAttribute("aria-selected")==="true"?4:2)));
+ $("search").value="";renderList();E=D.map(function(x){return [x[0][0],x[1][0]]});AUDIO.hold++;try{mStart();start(all());if(window.vnStart)vnStart()}finally{AUDIO.hold--}tab($("t1").getAttribute("aria-selected")==="true"?1:($("t3").getAttribute("aria-selected")==="true"?3:($("t4").getAttribute("aria-selected")==="true"?4:2)));
 }
 $("s1").onclick=function(){setSet(1)};$("s2").onclick=function(){setSet(2)};$("s3").onclick=function(){setSet(3)};$("s4").onclick=function(){setSet(4)};$("s5").onclick=function(){setSet(5)};
 [6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23].forEach(function(k){$("s"+k).onclick=function(){setSet(k)}});
@@ -1379,7 +1585,7 @@ var MC={4:1,9:1,12:1,16:1,20:1,23:1};
 var PARTS={1:[6,7,8,9],2:[1,2,3,4],3:[5,10,11,12],4:[13,14,15,16],5:[17,18,19,20],6:[21,22,23]};
 var TITLES={1:'Vocabulary Part 1 👍🏻',2:'Vocabulary Part 2 💪🏻',3:'Vocabulary Part 3 🫰🏻',4:'Vocabulary Part 4 🤟🏻',5:'Vocabulary Part 5 🫶🏻',6:'Vocabulary Part 6 🙌🏻'};
 var mOrder=[],mi=0,mRight=0,mWrong=[],mLocked=false,mEn=true;
-function mSay(t){speak(t.replace(/’/g,"'").replace(/\s*\/\s*/g,'. '))}
+function mSay(t,owner,auto){speak(t.replace(/’/g,"'").replace(/\s*\/\s*/g,'. '),owner,auto)}
 function mStart(list){
  var src=list||E.map(function(x,k){return k});
  mOrder=src.slice();
@@ -1406,7 +1612,7 @@ function mShow(){
  $('opts').innerHTML=h;
  $('mfb').innerHTML='';$('mfb').className='';$('mnext').hidden=true;
  $('msay').hidden=!mEn;
- if(mEn)mSay(e[0]);
+ if(mEn)mSay(e[0],2,true);
 }
 $('opts').onclick=function(ev){
  var b=ev.target.closest('.opt');
@@ -1419,7 +1625,7 @@ $('opts').onclick=function(ev){
  $('mscore').textContent='Benar: '+mRight;
  $('mfb').className='fb '+(ok?'ok':'no');
  $('mfb').textContent=ok?'Benar!':'Belum tepat. Jawaban yang benar ditandai hijau.';
- $('mnext').hidden=false;$('msay').hidden=false;if(!mEn)mSay(E[mOrder[mi]][0]);$('mnext').focus();
+ $('mnext').hidden=false;$('msay').hidden=false;if(!mEn)mSay(E[mOrder[mi]][0],2);$('mnext').focus();
 };
 $('mnext').onclick=function(){
  mi++;
@@ -1430,7 +1636,7 @@ $('mnext').onclick=function(){
   $('mredo').hidden=!mWrong.length;
  }else mShow();
 };
-$('msay').onclick=function(){mSay(E[mOrder[mi]][0])};
+$('msay').onclick=function(){mSay(E[mOrder[mi]][0],2)};
 $('magain').onclick=function(){mStart()};
 $('mredo').onclick=function(){mStart(mWrong)};
 function mDir(en){mEn=en;$('md1').setAttribute('aria-pressed',en);$('md2').setAttribute('aria-pressed',!en);mStart()}
@@ -1475,7 +1681,7 @@ function vShow(){
   $('vsay').hidden=true;
  }
  $('vbody').innerHTML=h;
- if(vEn)mSay(vShuf.map(function(r){return v[r]}).join('. '));
+ if(vEn)mSay(vShuf.map(function(r){return v[r]}).join('. '),'vq',true);
  else $('vbody').querySelector('input').focus();
 }
 function vFinish(ok,msg){
@@ -1486,7 +1692,7 @@ function vFinish(ok,msg){
  $('vfb').innerHTML=msg+' <b>V1 '+v[0]+' · V2 '+v[1]+' · V3 '+v[2]+' · '+v[3].join(' / ')+'</b>';
  [].forEach.call($('vbody').querySelectorAll('input,select'),function(x){x.disabled=true});
  $('vcheck').hidden=true;$('vshow').hidden=true;$('vnext').hidden=false;$('vsay').hidden=false;
- if(!vEn)mSay(v[0]+'. '+v[1]+'. '+v[2]);
+ if(!vEn)mSay(v[0]+'. '+v[1]+'. '+v[2],'vq');
  $('vnext').focus();
 }
 function vCheck(){
@@ -1508,7 +1714,7 @@ function vCheck(){
 }
 $('vcheck').onclick=vCheck;
 $('vshow').onclick=function(){if(!vLocked)vFinish(false,'Jawaban:')};
-$('vsay').onclick=function(){var v=VB[vOrder[vi]];mSay(vLocked?v[0]+'. '+v[1]+'. '+v[2]:vShuf.map(function(r){return v[r]}).join('. '))};
+$('vsay').onclick=function(){var v=VB[vOrder[vi]];mSay(vLocked?v[0]+'. '+v[1]+'. '+v[2]:vShuf.map(function(r){return v[r]}).join('. '),'vq')};
 $('vnext').onclick=function(){
  vi++;
  if(vi>=vOrder.length){
@@ -1522,7 +1728,7 @@ $('vagain').onclick=function(){vStart()};$('vredo').onclick=function(){vStart(vW
 function vDir(en){vEn=en;$('vd1').setAttribute('aria-pressed',en);$('vd2').setAttribute('aria-pressed',!en);vStart()}
 $('vd1').onclick=function(){vDir(true)};$('vd2').onclick=function(){vDir(false)};
 $('vbody').onkeydown=function(e){if(e.key==='Enter'&&!vLocked){e.preventDefault();vCheck()}};
-$('back').onclick=function(){if(window.speechSynthesis)speechSynthesis.cancel();$('part2').hidden=true;$('home').hidden=false;window.scrollTo(0,0)};
+$('back').onclick=function(){stopAudio();$('part2').hidden=true;$('home').hidden=false;window.scrollTo(0,0)};
 renderList();
 
 var allowedVocab=[9,4,12,16,20,23];
