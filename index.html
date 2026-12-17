@@ -37,6 +37,13 @@ button,input{font:inherit}
 .lbl{color:var(--muted);font-family:system-ui,sans-serif;font-size:.85rem}
 input[type=text],input[type=search]{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font-size:1.1rem;margin:12px 0}
 .row{display:flex;gap:8px;flex-wrap:wrap}
+.vn-input-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:14px;align-items:stretch}
+.vn-input-panel{min-width:0;padding:12px;border:1.5px solid var(--line);border-radius:12px;background:rgba(255,255,255,.025)}
+.vn-input-title{font-weight:700;font-size:.9rem;line-height:1.25;margin-bottom:5px}
+.vn-input-help{font-size:.78rem;line-height:1.35;color:var(--muted);min-height:2.7em;margin:0 0 9px}
+.vn-input-panel .btn{font-size:.82rem;padding:10px 8px;white-space:normal;line-height:1.25}
+#nmanual{display:block;min-width:0;min-height:82px;font-size:16px;line-height:1.35}
+@media(max-width:350px){.vn-input-grid{gap:6px}.vn-input-panel{padding:8px}.vn-input-title{font-size:.82rem}.vn-input-help{font-size:.72rem}}
 .btn{padding:11px 16px;border-radius:10px;border:1.5px solid var(--accent);background:var(--accent);color:var(--accent-ink);cursor:pointer;font-family:system-ui,sans-serif;font-size:.95rem}
 .btn.alt{background:transparent;color:var(--ink);border-color:var(--line)}
 .fb{margin-top:14px;padding:12px 14px;border-radius:10px;font-family:system-ui,sans-serif;font-size:.95rem}
@@ -304,15 +311,21 @@ h1,.part b,.q{font-family:Georgia,'Times New Roman',serif;letter-spacing:.01em}
 <div class="lbl" id="nask"></div>
 <div class="q" id="nprompt"></div>
 <div id="nheard" aria-live="polite" style="margin:12px 0;padding:12px;border:1.5px solid var(--line);border-radius:10px;min-height:48px;color:var(--muted)"></div>
-<div class="row">
-<button class="btn alt" id="nmic" aria-pressed="false" style="-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation">🎤 Mulai bicara</button>
-<button class="btn" id="ncheck" hidden>Periksa</button>
+<div class="vn-input-grid" aria-label="Pilihan input jawaban">
+ <div class="vn-input-panel">
+  <div class="vn-input-title">🎙️ Voice Note Website</div>
+  <p class="vn-input-help">Gunakan microphone di website.</p>
+  <button class="btn alt" id="nmic" aria-pressed="false" style="width:100%;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation">🎤 Mulai bicara</button>
+ </div>
+ <div class="vn-input-panel" id="nmanualwrap">
+  <div class="vn-input-title">⌨️ Voice Note Papan Ketik</div>
+  <p class="vn-input-help">Gunakan mic di keyboard kalau mic di atas tidak bisa.</p>
+  <label for="nmanual" class="sub" style="display:block">Dikte atau ketik jawaban:</label>
+  <textarea id="nmanual" rows="3" style="width:100%;margin-top:6px;padding:10px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;resize:vertical" placeholder="Ketuk di sini, lalu gunakan mic pada keyboard iPhone..."></textarea>
+  <button class="btn alt" id="nmanualuse" type="button" style="width:100%;margin-top:8px">Gunakan jawaban</button>
+ </div>
 </div>
-<div id="nmanualwrap" hidden style="margin-top:10px">
-<label for="nmanual" class="sub">Transkripsi browser tidak tersedia? Gunakan dikte keyboard iPhone atau ketik jawaban:</label>
-<textarea id="nmanual" rows="2" style="width:100%;margin-top:6px;padding:10px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit" placeholder="Ketik atau dikte jawabanmu..."></textarea>
-<button class="btn alt" id="nmanualuse" type="button" style="margin-top:8px">Gunakan jawaban</button>
-</div>
+<div class="row" style="margin-top:10px"><button class="btn" id="ncheck" hidden>Periksa</button></div>
 <div id="nfb" role="status" aria-live="polite"></div>
 <div id="nnote" hidden style="margin-top:10px;font-size:.85rem;color:var(--muted)"></div>
 <div id="ndebug" style="margin-top:10px;font-size:.75rem;color:var(--muted);word-break:break-word"></div>
@@ -838,7 +851,7 @@ $("check").onclick=check;$("next").onclick=next;
   $("nask").textContent=nEn?"Ucapkan bahasa Indonesia dari:":"Ucapkan bahasa Inggris dari:";
   $("nprompt").textContent=nEn?d[0].join(" / "):d[1].join(" / ");
   $("nheard").textContent=SR?"Ketuk Mulai bicara, ucapkan jawabanmu, lalu ketuk lagi untuk selesai.":"Gunakan dikte keyboard iPhone atau kolom jawaban alternatif.";$("nheard").style.color="var(--muted)";
-  $("nmanualwrap").hidden=!!SR;$("nmanual").value="";
+  $("nmanualwrap").hidden=false;$("nmanual").value="";
   $("nfb").innerHTML="";$("nfb").className="";
   $("nmic").hidden=false;$("ncheck").hidden=true;$("nnext").hidden=true;label();
  }
