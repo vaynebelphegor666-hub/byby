@@ -475,10 +475,18 @@ function norm(s){return s.toLowerCase().replace(/[^a-z0-9\s]/g," ").replace(/\b(
 function normId(s){return s.toLowerCase().replace(/[^a-z0-9\s]/g," ").replace(/\s+/g," ").trim()}
 var dirEnId=true,order=[],i=0,right=0,wrong=[],answered=false;
 
+var SYN=[['forbid','prohibit'],['accept','receive']];
+function expandEn(arr){
+ var out=arr.slice(),low=arr.map(function(a){return a.toLowerCase()});
+ SYN.forEach(function(g){
+  if(g.some(function(w){return low.indexOf(w)>-1}))g.forEach(function(w){if(out.map(function(a){return a.toLowerCase()}).indexOf(w)<0)out.push(w)});
+ });
+ return out;
+}
 function renderList(f){
  var q=(f||"").toLowerCase(),h="";
  D.forEach(function(d,n){
-  var en=d[0].join(" / "),id=d[1].join(" / ");
+  var en=expandEn(d[0]).join(" / "),id=d[1].join(" / ");
   if(!q||en.toLowerCase().indexOf(q)>-1||id.toLowerCase().indexOf(q)>-1)
    h+="<li><span>"+(n+1)+". "+en+"</span><span>"+id+"</span></li>";
  });
@@ -502,7 +510,7 @@ function show(){
  $("say").hidden=!dirEnId;
  $("ans").focus();
 }
-function accepted(d){return dirEnId?d[1]:d[0]}
+function accepted(d){return dirEnId?d[1]:expandEn(d[0])}
 function shown(d){return accepted(d).join(" / ")}
 function finish(ok,msg){
  answered=true;$("ans").disabled=true;
@@ -520,7 +528,7 @@ function check(){
  var d=D[order[i]],ok;
  if(dirEnId){ok=matchAny(v,d[1],normId)}
  else{
-  var parts=v.split('/').map(function(x){return norm(x)}).filter(Boolean),acc=d[0].map(function(a){return norm(a)});
+  var parts=v.split('/').map(function(x){return norm(x)}).filter(Boolean),acc=expandEn(d[0]).map(function(a){return norm(a)});
   ok=parts.length>0&&parts.every(function(p,n){return acc.indexOf(p)>-1&&parts.indexOf(p)===n});
  }
  finish(ok,ok?"Benar!":"Belum tepat. Jawaban:");
