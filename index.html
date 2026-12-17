@@ -4,10 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1f6f54">
-<meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#f3f6f1">
-<meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="David Final Exam">
 <title>David Final Exam - Selected</title>
@@ -596,7 +594,7 @@ $("check").onclick=check;$("next").onclick=next;
  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
  var isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
  var standalone=(window.navigator.standalone===true)||(window.matchMedia&&window.matchMedia("(display-mode: standalone)").matches);
- var timer=null,hardT=null,VER="voice-7",dlog=[];
+ var timer=null,hardT=null,VER="voice-8",dlog=[];
  var elMic=$("nmic"),elDbg=$("ndebug"),elFb=$("nfb"),elHeard=$("nheard"),elCheck=$("ncheck");
  var dbgQ=false;
  function dbg(m){dlog.push(m);if(dlog.length>8)dlog.shift();if(dbgQ)return;dbgQ=true;requestAnimationFrame(function(){dbgQ=false;elDbg.textContent="Status ("+VER+"): "+dlog.join(" → ")})}
@@ -867,7 +865,7 @@ $("check").onclick=check;$("next").onclick=next;
   }catch(e){once()}
  }
  function launch(isRetry){
-  var r,got=false,fatal=false,nospeech=false;
+  var r,got=false,fatal=false,nospeech=false,aborts=0;
   try{
    releaseTTS();
    r=new SR();cur=r;st="starting";ignore=false;
@@ -902,7 +900,8 @@ $("check").onclick=check;$("next").onclick=next;
    r.onnomatch=function(){if(cur!==r||ignore)return;got=true;dbg("tidak dikenali");if(!heard)say("Suara tidak dikenali. Coba ucapkan lebih jelas.","fb no");if(st==="stopping")armSafe(r)};
    r.onerror=function(e){
     if(cur!==r||ignore)return;
-    got=true;dbg("error: "+e.error);
+    if(e.error!=="aborted")got=true;dbg("error: "+e.error);
+    if(e.error==="aborted"){aborts++;if(st==="stopping")armSafe(r);return}
     if(e.error==="no-speech"){nospeech=true;if(!holding&&!heard)say("Suara tidak terdengar. Coba lagi.","fb no")}
     else{
      fatal=true;clearT();
@@ -924,6 +923,7 @@ $("check").onclick=check;$("next").onclick=next;
     commit();
     if(cont){wantStart=true;dbg("lanjut mendengarkan")}
     var dead=!ignore&&!heard&&(Date.now()-lastStart)>=1000&&(!got||nospeech);
+    if(aborts&&!heard&&!ignore&&isIOS&&standalone)say("iPhone membatalkan mikrofon di mode ikon homescreen. Hapus ikon lama, buka lewat Safari, lalu tambahkan ke Layar Utama lagi.","fb no");
     settle(r);
     if(silent&&!cont)say("Suara tidak terdengar. Coba lagi.","fb no");
     if(!cont){if(dead){quiet++;if(quiet>=2)rescue()}else if(heard||(got&&!nospeech))quiet=0}
