@@ -596,7 +596,7 @@ $("check").onclick=check;$("next").onclick=next;
  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
  var isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
  var standalone=(window.navigator.standalone===true)||(window.matchMedia&&window.matchMedia("(display-mode: standalone)").matches);
- var timer=null,hardT=null,VER="voice-6",dlog=[];
+ var timer=null,hardT=null,VER="voice-7",dlog=[];
  var elMic=$("nmic"),elDbg=$("ndebug"),elFb=$("nfb"),elHeard=$("nheard"),elCheck=$("ncheck");
  var dbgQ=false;
  function dbg(m){dlog.push(m);if(dlog.length>8)dlog.shift();if(dbgQ)return;dbgQ=true;requestAnimationFrame(function(){dbgQ=false;elDbg.textContent="Status ("+VER+"): "+dlog.join(" → ")})}
@@ -854,7 +854,7 @@ $("check").onclick=check;$("next").onclick=next;
    r.onspeechstart=function(){if(cur===r&&!ignore)dbg("suara terdeteksi")};
    r.onspeechend=function(){if(cur===r&&!ignore)dbg("selesai bicara")};
    r.onresult=function(e){
-    if(cur!==r||ignore)return;
+    if(cur!==r||ignore||nAns)return;
     got=true;alive();
     if(timer){clearTimeout(timer);timer=null}if(hardT){clearTimeout(hardT);hardT=null}
     // Rebuild from the engine's complete result list for this session: no appending, so no duplicated words.
@@ -922,12 +922,12 @@ $("check").onclick=check;$("next").onclick=next;
   // A fresh press starts a fresh attempt (re-record). Words are only carried over when the engine auto-resumes during one hold.
   resetDictation();fastEnds=0;
   elHeard.textContent="…";elHeard.style.color="var(--muted)";elCheck.hidden=true;
-  if(st==="stopping"){wantStart=true;dbg("menunggu sesi lama selesai");return}
+  if(st==="stopping"){discardNow();dbg("sesi lama dibuang")}   // launch tetap di dalam gestur sentuhan
   launch(false);
  }
  function end(){
   if(!holding)return;holding=false;holdPid=null;
-  if(wantStart){wantStart=false;return}
+  if(wantStart){wantStart=false;say("Mikrofon belum siap. Tahan lagi sebentar.","fb no");return}
   var r=cur;
   if(!r||(st!=="starting"&&st!=="listening"))return;
   if(Date.now()-holdAt<350){vnStop();say("Tahan tombol sambil bicara, lepas setelah selesai.","fb no");return}
@@ -953,7 +953,9 @@ $("check").onclick=check;$("next").onclick=next;
   var segs=allSegs(true),top=txt(segs);
   if(!top)return;
   var d=D[nOrder[ni]],j=judge(candidates(segs),d),ok=j.s>0,ans=(nEn?d[1]:d[0]).join(" / ");
-  vnStop();nAns=true;
+  nAns=true;holding=false;wantStart=false;
+  if(st!=="idle")discardNow();   // buang paksa sesi lama, jangan menunggu onend yang bisa telat/tidak datang
+  else clearT();
   // If one of the engine's OWN alternative readings is what matched, show that reading; never show the expected text itself.
   if(ok&&j.c&&j.c!==top){heard=j.c;elHeard.textContent="Terdengar: "+heard;elHeard.style.color="var(--ink)"}
   if(ok)nRight++;else nWrong.push(nOrder[ni]);
