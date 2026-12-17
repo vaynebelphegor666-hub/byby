@@ -214,15 +214,7 @@ h1,.part b,.q{font-family:Georgia,'Times New Roman',serif;letter-spacing:.01em}
 </div>
 <section id="home">
 <h1>DAVID FINAL EXAM</h1>
-<p class="sub">Pilih vocabulary yang mau dipelajari.</p>
-<button class="part" id="pick5"><b>5th Vocabulary</b></button>
-<button class="part" id="pick6"><b>6th Vocabulary</b></button>
-<button class="part" id="pick10"><b>10th Vocabulary</b></button>
-<button class="part" id="pick11"><b>11th Vocabulary</b></button>
-<button class="part" id="pick12"><b>12th Vocabulary</b></button>
-<button class="part" id="pick13"><b>13th Vocabulary</b></button>
-<button class="part" id="pick16"><b>16th Vocabulary</b></button>
-<button class="part" id="pick17"><b>17th Vocabulary</b></button>
+<p class="sub">Pilih daily expression yang mau dipelajari.</p>
 <button class="part" id="pickDE1"><b>1st Daily Expression</b></button>
 <button class="part" id="pickDE2"><b>2nd Daily Expression</b></button>
 <button class="part" id="pickDE3"><b>3rd Daily Expression</b></button>
@@ -261,7 +253,8 @@ h1,.part b,.q{font-family:Georgia,'Times New Roman',serif;letter-spacing:.01em}
 </div>
 <div class="tabs" role="tablist">
 <button class="tab" role="tab" id="t1" aria-selected="false">Daftar kata</button>
-<button class="tab" role="tab" id="t2" aria-selected="true">Latihan</button>
+<button class="tab" role="tab" id="t2" aria-selected="true">Pilihan ganda</button>
+<button class="tab" role="tab" id="t3" aria-selected="false">Ketik</button>
 </div>
 
 <section id="study" hidden>
@@ -526,11 +519,9 @@ function check(){
  if(answered)return;
  var v=$("ans").value;if(!v.trim()){$("ans").focus();return}
  var d=D[order[i]],ok;
- if(dirEnId){ok=matchAny(v,d[1],normId)}
- else{
-  var parts=v.split('/').map(function(x){return norm(x)}).filter(Boolean),acc=expandEn(d[0]).map(function(a){return norm(a)});
-  ok=parts.length>0&&parts.every(function(p,n){return acc.indexOf(p)>-1&&parts.indexOf(p)===n});
- }
+ var list=dirEnId?d[1]:d[0],f=dirEnId?normId:norm,alts=[];
+ list.forEach(function(x){alts.push(x);x.split("/").forEach(function(p){if(p.trim())alts.push(p)})});
+ ok=alts.map(f).indexOf(f(v))>-1||matchAny(v,alts,f);
  finish(ok,ok?"Benar!":"Belum tepat. Jawaban:");
 }
 function next(){
@@ -544,13 +535,13 @@ function next(){
 }
 function all(){var a=[];for(var k=0;k<D.length;k++)a.push(k);return a}
 function tab(n){
- $("study").hidden=n!==1;$("quiz").hidden=!(n===2&&!MC[cur]&&cur!==11);$("mc").hidden=!(n===2&&!!MC[cur]);$("vq").hidden=!(n===2&&cur===11);
- $("t1").setAttribute("aria-selected",n===1);$("t2").setAttribute("aria-selected",n===2);
+ $("study").hidden=n!==1;$("mc").hidden=n!==2;$("quiz").hidden=n!==3;$("vq").hidden=true;
+ $("t1").setAttribute("aria-selected",n===1);$("t2").setAttribute("aria-selected",n===2);$("t3").setAttribute("aria-selected",n===3);
 }
 function setDir(en){
  dirEnId=en;$("d1").setAttribute("aria-pressed",en);$("d2").setAttribute("aria-pressed",!en);start(all());
 }
-$("t1").onclick=function(){tab(1)};$("t2").onclick=function(){tab(2)};
+$("t1").onclick=function(){tab(1)};$("t2").onclick=function(){tab(2)};$("t3").onclick=function(){tab(3);try{$("ans").focus()}catch(e){}};
 $("d1").onclick=function(){setDir(true)};$("d2").onclick=function(){setDir(false)};
 $("check").onclick=check;$("next").onclick=next;
 $("show").onclick=function(){if(!answered)finish(false,"Jawaban:")};
@@ -594,7 +585,7 @@ function setSet(n){
  for(var q=1;q<=23;q++)$("s"+q).setAttribute("aria-pressed",n===q);
  cur=n;D=SETS[n];
  $("s1").setAttribute("aria-pressed",n===1);$("s2").setAttribute("aria-pressed",n===2);$("s3").setAttribute("aria-pressed",n===3);
- $("search").value="";renderList();if(MC[n]){E=D.map(function(x){return [x[0][0],x[1][0]]});mStart()}else if(n===11)vStart();else start(all());tab($("t1").getAttribute("aria-selected")==="true"?1:2);
+ $("search").value="";renderList();E=D.map(function(x){return [x[0][0],x[1][0]]});mStart();start(all());tab($("t1").getAttribute("aria-selected")==="true"?1:($("t3").getAttribute("aria-selected")==="true"?3:2));
 }
 $("s1").onclick=function(){setSet(1)};$("s2").onclick=function(){setSet(2)};$("s3").onclick=function(){setSet(3)};$("s4").onclick=function(){setSet(4)};$("s5").onclick=function(){setSet(5)};
 [6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23].forEach(function(k){$("s"+k).onclick=function(){setSet(k)}});
@@ -1289,23 +1280,16 @@ $('vbody').onkeydown=function(e){if(e.key==='Enter'&&!vLocked){e.preventDefault(
 $('back').onclick=function(){if(window.speechSynthesis)speechSynthesis.cancel();$('part2').hidden=true;$('home').hidden=false;window.scrollTo(0,0)};
 renderList();
 
-var allowedVocab=[2,3,13,14,15,17,21,22,9,4,12,16,20,23];
+var allowedVocab=[9,4,12,16,20,23];
+[9,4,12,16,20,23].forEach(function(q){$('sets').appendChild($('s'+q))});
 function chooseVocab(n){
   $('home').hidden=true;
   $('part2').hidden=false;
   $('ptitle').textContent=$('s'+n).textContent;
-  for(var q=1;q<=23;q++) $('s'+q).hidden=allowedVocab.indexOf(q)<0;
+  for(var q=1;q<=23;q++)$('s'+q).hidden=allowedVocab.indexOf(q)<0;
   setSet(n);
   window.scrollTo(0,0);
 }
-$('pick5').onclick=function(){chooseVocab(2)};
-$('pick6').onclick=function(){chooseVocab(3)};
-$('pick10').onclick=function(){chooseVocab(13)};
-$('pick11').onclick=function(){chooseVocab(14)};
-$('pick12').onclick=function(){chooseVocab(15)};
-$('pick13').onclick=function(){chooseVocab(17)};
-$('pick16').onclick=function(){chooseVocab(21)};
-$('pick17').onclick=function(){chooseVocab(22)};
 $('pickDE1').onclick=function(){chooseVocab(9)};
 $('pickDE2').onclick=function(){chooseVocab(4)};
 $('pickDE3').onclick=function(){chooseVocab(12)};
