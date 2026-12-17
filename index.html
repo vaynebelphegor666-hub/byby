@@ -129,7 +129,7 @@ h1,.part b,.q{font-family:Georgia,'Times New Roman',serif;letter-spacing:.01em}
 :root[data-theme=starboy] body{background:radial-gradient(ellipse at 80% 0%,#172e50 0,transparent 42%),var(--bg)}
 :root[data-theme=hurry-up] body{background:radial-gradient(ellipse at 50% -15%,#4a4a50 0,transparent 45%),var(--bg)}
 :root[data-theme=bbtm] body{background:radial-gradient(ellipse at 50% 0%,#5c451b 0,transparent 43%),var(--bg)}
-.spk,#say,#show,#msay,#vsay{display:none!important}
+#show{display:none!important}
 @media(max-width:520px){.track-list{grid-template-columns:1fr}.theme-grid{grid-template-columns:1fr 1fr}.music-head{display:block}}
 
 /* ERA ART DIRECTION — each era changes the visual language, not only the palette */
@@ -170,6 +170,7 @@ h1,.part b,.q{font-family:Georgia,'Times New Roman',serif;letter-spacing:.01em}
 @media(max-width:520px){.album-frame{height:390px}.theme-choice{min-height:90px}}
 @media(prefers-reduced-motion:reduce){.theme-choice,.track{transition:none}}
 
+.nosound #say,.nosound #msay,.nosound #vsay,.nosound .spk{display:none!important}
 </style>
 </head>
 <body>
@@ -223,7 +224,7 @@ h1,.part b,.q{font-family:Georgia,'Times New Roman',serif;letter-spacing:.01em}
 <button class="part" id="pickDE6"><b>6th Daily Expression</b></button>
 </section>
 <div id="part2" hidden>
-<button class="btn alt" id="back" style="margin-bottom:14px">← Kembali</button>
+<div style="display:flex;gap:8px;justify-content:space-between;align-items:center;margin-bottom:14px"><button class="btn alt" id="back">← Kembali</button><button class="btn alt" id="sndToggle" aria-pressed="false">🔇 Suara: Mati</button></div>
 <h1 id="ptitle">Vocabulary Part 2 💪🏻</h1>
 <p class="sub">Pelajari daftar kata, lalu latihan untuk mengujinya.</p>
 <div class="dir" id="sets">
@@ -275,6 +276,7 @@ h1,.part b,.q{font-family:Georgia,'Times New Roman',serif;letter-spacing:.01em}
 <input type="text" id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Jawaban">
 <div class="row">
 <button class="btn" id="check">Periksa</button>
+<button class="btn alt" id="mic" hidden>🎤 Jawab pakai suara</button>
 <button class="btn alt" id="say">🔊 Dengarkan</button>
 <button class="btn alt" id="show">Lihat jawaban</button>
 </div>
@@ -493,6 +495,7 @@ function start(idxs){
 }
 function show(){
  answered=false;var d=D[order[i]];
+ if(window.micStop)micStop();if($("mic")&&window.micOk)$("mic").hidden=false;
  $("pos").textContent="Kata "+(i+1)+" dari "+order.length;
  $("score").textContent="Benar: "+right;
  $("prog").style.width=(i/order.length*100)+"%";
@@ -512,16 +515,19 @@ function finish(ok,msg){
  $("score").textContent="Benar: "+right;
  $("fb").className="fb "+(ok?"ok":"no");
  $("fb").innerHTML=msg+" <b>"+shown(d)+"</b>";
+ if(window.micStop)micStop();$("mic").hidden=true;
  $("check").hidden=true;$("show").hidden=true;$("next").hidden=false;$("next").focus();
  $("say").hidden=false;
+}
+function isOk(v,d){
+ var list=dirEnId?d[1]:d[0],f=dirEnId?normId:norm,alts=[];
+ list.forEach(function(x){alts.push(x);x.split("/").forEach(function(p){if(p.trim())alts.push(p)})});
+ return alts.map(f).indexOf(f(v))>-1||matchAny(v,alts,f);
 }
 function check(){
  if(answered)return;
  var v=$("ans").value;if(!v.trim()){$("ans").focus();return}
- var d=D[order[i]],ok;
- var list=dirEnId?d[1]:d[0],f=dirEnId?normId:norm,alts=[];
- list.forEach(function(x){alts.push(x);x.split("/").forEach(function(p){if(p.trim())alts.push(p)})});
- ok=alts.map(f).indexOf(f(v))>-1||matchAny(v,alts,f);
+ var ok=isOk(v,D[order[i]]);
  finish(ok,ok?"Benar!":"Belum tepat. Jawaban:");
 }
 function next(){
@@ -544,6 +550,34 @@ function setDir(en){
 $("t1").onclick=function(){tab(1)};$("t2").onclick=function(){tab(2)};$("t3").onclick=function(){tab(3);try{$("ans").focus()}catch(e){}};
 $("d1").onclick=function(){setDir(true)};$("d2").onclick=function(){setDir(false)};
 $("check").onclick=check;$("next").onclick=next;
+(function(){
+ var SR=window.SpeechRecognition||window.webkitSpeechRecognition,rec=null,on=false,btn=$("mic");
+ window.micOk=!!SR;
+ if(!SR)return;
+ btn.hidden=false;
+ function label(){btn.textContent=on?"⏹ Mendengarkan… (tekan untuk berhenti)":"🎤 Jawab pakai suara"}
+ function note(m){$("fb").className="fb no";$("fb").textContent=m}
+ window.micStop=function(){if(rec){try{rec.abort()}catch(e){}}on=false;rec=null;label()};
+ btn.onclick=function(){
+  if(answered)return;
+  if(on){micStop();return}
+  try{
+   rec=new SR();rec.lang=dirEnId?"id-ID":"en-US";rec.interimResults=false;rec.maxAlternatives=5;rec.continuous=false;
+   rec.onresult=function(e){
+    var r=e.results[0],best=r[0].transcript,d=D[order[i]];
+    for(var k=0;k<r.length;k++){if(isOk(r[k].transcript,d)){best=r[k].transcript;break}}
+    $("ans").value=best.replace(/[.!?]+$/,"");$("fb").innerHTML="";$("fb").className="";$("ans").focus();
+   };
+   rec.onerror=function(e){
+    if(e.error==="not-allowed"||e.error==="service-not-allowed")note("Izin mikrofon ditolak. Aktifkan mikrofon untuk situs ini di pengaturan browser.");
+    else if(e.error==="no-speech")note("Suara tidak terdengar. Coba lagi.");
+    else if(e.error!=="aborted")note("Pengenalan suara gagal. Coba lagi atau ketik jawabannya.");
+   };
+   rec.onend=function(){on=false;rec=null;label()};
+   rec.start();on=true;label();$("fb").innerHTML="";$("fb").className="";
+  }catch(e){on=false;rec=null;label();note("Pengenalan suara tidak bisa dimulai di browser ini.")}
+ };
+})();
 $("show").onclick=function(){if(!answered)finish(false,"Jawaban:")};
 var usVoice=null;
 function pickUSVoice(){
@@ -566,8 +600,14 @@ function pickUSVoice(){
 function fixSpeech(t){
  return t.replace(/\bscape goat\b/gi,'scapegoat').replace(/\bbussiness\b/gi,'business').replace(/\bno body\b/gi,'nobody').replace(/\bnon sense\b/gi,'nonsense').replace(/\bgood bye\b/gi,'goodbye');
 }
+var soundOn=false;try{soundOn=localStorage.getItem('david-sound')==='1'}catch(e){}
+function applySound(){
+ document.body.classList.toggle('nosound',!soundOn);
+ var b=document.getElementById('sndToggle');b.textContent=soundOn?'🔊 Suara: Nyala':'🔇 Suara: Mati';b.setAttribute('aria-pressed',String(soundOn));
+ if(!soundOn&&window.speechSynthesis){try{speechSynthesis.cancel()}catch(e){}}
+}
 function speak(t){
- if(!window.speechSynthesis)return;
+ if(!soundOn||!window.speechSynthesis)return;
  try{
   if(!usVoice)usVoice=pickUSVoice();
   speechSynthesis.cancel();
@@ -1281,6 +1321,8 @@ $('back').onclick=function(){if(window.speechSynthesis)speechSynthesis.cancel();
 renderList();
 
 var allowedVocab=[9,4,12,16,20,23];
+$('sndToggle').onclick=function(){soundOn=!soundOn;try{localStorage.setItem('david-sound',soundOn?'1':'0')}catch(e){}applySound()};
+applySound();
 [9,4,12,16,20,23].forEach(function(q){$('sets').appendChild($('s'+q))});
 function chooseVocab(n){
   $('home').hidden=true;
