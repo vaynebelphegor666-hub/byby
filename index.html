@@ -4,10 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1f6f54">
-<meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#f3f6f1">
-<meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="David Final Exam">
 <title>David Final Exam - Selected</title>
@@ -37,13 +35,6 @@ button,input{font:inherit}
 .lbl{color:var(--muted);font-family:system-ui,sans-serif;font-size:.85rem}
 input[type=text],input[type=search]{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font-size:1.1rem;margin:12px 0}
 .row{display:flex;gap:8px;flex-wrap:wrap}
-.vn-input-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:14px;align-items:stretch}
-.vn-input-panel{min-width:0;padding:12px;border:1.5px solid var(--line);border-radius:12px;background:rgba(255,255,255,.025)}
-.vn-input-title{font-weight:700;font-size:.9rem;line-height:1.25;margin-bottom:5px}
-.vn-input-help{font-size:.78rem;line-height:1.35;color:var(--muted);min-height:2.7em;margin:0 0 9px}
-.vn-input-panel .btn{font-size:.82rem;padding:10px 8px;white-space:normal;line-height:1.25}
-#nmanual{display:block;min-width:0;min-height:82px;font-size:16px;line-height:1.35}
-@media(max-width:350px){.vn-input-grid{gap:6px}.vn-input-panel{padding:8px}.vn-input-title{font-size:.82rem}.vn-input-help{font-size:.72rem}}
 .btn{padding:11px 16px;border-radius:10px;border:1.5px solid var(--accent);background:var(--accent);color:var(--accent-ink);cursor:pointer;font-family:system-ui,sans-serif;font-size:.95rem}
 .btn.alt{background:transparent;color:var(--ink);border-color:var(--line)}
 .fb{margin-top:14px;padding:12px 14px;border-radius:10px;font-family:system-ui,sans-serif;font-size:.95rem}
@@ -179,8 +170,6 @@ h1,.part b,.q{font-family:Georgia,'Times New Roman',serif;letter-spacing:.01em}
 
 .nosound #say,.nosound #msay,.nosound #vsay,.nosound .spk{display:none!important}
 @media(max-width:520px){.tabs{gap:6px}.tabs .tab{font-size:.8rem;padding:11px 2px}}
-#nmic[aria-pressed="true"]::after{content:"  ● ● ●";letter-spacing:2px;animation:micPulse .8s ease-in-out infinite alternate}
-@keyframes micPulse{from{opacity:.35}to{opacity:1}}
 </style>
 </head>
 <body>
@@ -311,21 +300,11 @@ h1,.part b,.q{font-family:Georgia,'Times New Roman',serif;letter-spacing:.01em}
 <div class="lbl" id="nask"></div>
 <div class="q" id="nprompt"></div>
 <div id="nheard" aria-live="polite" style="margin:12px 0;padding:12px;border:1.5px solid var(--line);border-radius:10px;min-height:48px;color:var(--muted)"></div>
-<div class="vn-input-grid" aria-label="Pilihan input jawaban">
- <div class="vn-input-panel">
-  <div class="vn-input-title">🎙️ Voice Note Website</div>
-  <p class="vn-input-help">Gunakan microphone di website.</p>
-  <button class="btn alt" id="nmic" aria-pressed="false" style="width:100%;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation">🎤 Mulai bicara</button>
- </div>
- <div class="vn-input-panel" id="nmanualwrap">
-  <div class="vn-input-title">⌨️ Voice Note Papan Ketik</div>
-  <p class="vn-input-help">Gunakan mic di keyboard kalau mic di atas tidak bisa.</p>
-  <label for="nmanual" class="sub" style="display:block">Dikte atau ketik jawaban:</label>
-  <textarea id="nmanual" rows="3" style="width:100%;margin-top:6px;padding:10px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;resize:vertical" placeholder="Ketuk di sini, lalu gunakan mic pada keyboard iPhone..."></textarea>
-  <button class="btn alt" id="nmanualuse" type="button" style="width:100%;margin-top:8px">Gunakan jawaban</button>
- </div>
+<input id="ndict" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="Ketuk di sini, lalu ketuk ikon 🎤 di papan ketik dan bicara" aria-label="Jawaban lewat dikte papan ketik" style="width:100%;margin:0 0 12px;padding:14px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font-size:1rem">
+<div class="row">
+<button class="btn alt" id="nmic" style="-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:none">🎤 Rekam jawaban</button>
+<button class="btn" id="ncheck" hidden>Periksa</button>
 </div>
-<div class="row" style="margin-top:10px"><button class="btn" id="ncheck" hidden>Periksa</button></div>
 <div id="nfb" role="status" aria-live="polite"></div>
 <div id="nnote" hidden style="margin-top:10px;font-size:.85rem;color:var(--muted)"></div>
 <div id="ndebug" style="margin-top:10px;font-size:.75rem;color:var(--muted);word-break:break-word"></div>
@@ -616,7 +595,7 @@ $("check").onclick=check;$("next").onclick=next;
  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
  var isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
  var standalone=(window.navigator.standalone===true)||(window.matchMedia&&window.matchMedia("(display-mode: standalone)").matches);
- var timer=null,hardT=null,VER="voice-8-browser-hybrid",dlog=[];
+ var timer=null,hardT=null,VER="voice-10",dlog=[];
  var elMic=$("nmic"),elDbg=$("ndebug"),elFb=$("nfb"),elHeard=$("nheard"),elCheck=$("ncheck");
  var dbgQ=false;
  function dbg(m){dlog.push(m);if(dlog.length>8)dlog.shift();if(dbgQ)return;dbgQ=true;requestAnimationFrame(function(){dbgQ=false;elDbg.textContent="Status ("+VER+"): "+dlog.join(" → ")})}
@@ -630,6 +609,12 @@ $("check").onclick=check;$("next").onclick=next;
  // live session, liveI = the still-changing partial phrase. Everything is rebuilt from the engine's full result list on each
  // event (never appended blindly), which is what prevents duplicated words.
  var baseSegs=[],sessSegs=[],liveI="",fastEnds=0,lastStart=0,paintQ=false;
+ // Cooldown + self-healing. lastEnd = when the OS mic was last released (a new recognizer started too soon gets no audio),
+ // quiet = consecutive held sessions that heard nothing, pendT = delayed start, rescuing = mic reset in progress.
+ var lastEnd=0,quiet=0,pendT=null,rescuing=false;
+ // "Pause, not off": once started the recognizer stays on (keepOn). Holding the button only opens a gate (accepting);
+ // results are read from startIdx onward, so earlier chatter is ignored. The mic is released only on tab change / long idle.
+ var keepOn=false,accepting=false,startIdx=0,lastLen=0,closeT=null,idleT=null;
 
  /* ---------- text helpers ---------- */
  function wl(x){return x.toLowerCase().replace(/[^a-z0-9\u00c0-\u024f']+/g," ").trim()}
@@ -773,11 +758,7 @@ $("check").onclick=check;$("next").onclick=next;
 
  /* ---------- UI ---------- */
  function isOn(){return st==="starting"||st==="listening"||(st==="stopping"&&!ignore)}
- function label(){
-  var active=st==="starting"||st==="listening"||st==="stopping"&&!ignore;
-  elMic.textContent=active?"🎙️ Sedang mendengarkan — ketuk untuk selesai":(heard?"🎤 Rekam ulang":"🎤 Mulai bicara");
-  elMic.setAttribute("aria-pressed",String(active));
- }
+ function label(){elMic.textContent=(isOn()&&accepting)?"🎙️ Mendengarkan… (lepas untuk selesai)":(heard?"🎤 Tahan untuk rekam ulang":"🎤 Tahan untuk bicara")}
  function say(m,cls){elFb.className=cls||"";elFb.textContent=m}
  // Live transcript: finalized words in full ink, the still-changing partial phrase dimmed. Painted at most once per frame.
  function paint(){
@@ -794,9 +775,9 @@ $("check").onclick=check;$("next").onclick=next;
  }
  function hint(){
   var n=$("nnote"),m="";
-  if(!SR)m="Pengenalan suara otomatis tidak tersedia di browser ini. Gunakan dikte pada keyboard iPhone (ikon mikrofon) atau ketik jawaban pada kolom alternatif di bawah.";
-  else if(isIOS&&standalone)m="Kamu membuka lewat ikon homescreen. Jika pengenalan suara tidak merespons, buka website melalui Safari dan aktifkan Dikte di Pengaturan > Umum > Papan Ketik.";
-  else if(isIOS)m="Jika pengenalan suara tidak tersedia, aktifkan Dikte di Pengaturan > Umum > Papan Ketik lalu gunakan ikon mikrofon pada keyboard iPhone.";
+  if(isIOS)m="Cara paling stabil di iPhone: ketuk kolom jawaban, lalu ketuk ikon mikrofon di papan ketik dan bicara. Pastikan Dikte aktif di Pengaturan > Umum > Papan Ketik.";
+  else if(!SR)m="Browser ini tidak mendukung pengenalan suara. Buka web ini lewat Chrome (Android) atau Safari (iPhone), bukan lewat aplikasi lain.";
+
   n.textContent=m;n.hidden=!m;
   try{ // only reads the current permission state; never triggers a prompt
    if(SR&&navigator.permissions&&navigator.permissions.query)navigator.permissions.query({name:"microphone"}).then(function(p){
@@ -818,20 +799,22 @@ $("check").onclick=check;$("next").onclick=next;
  // Session finished normally (engine fired "end"): drop the old object, free the engine, run a queued press.
  function settle(r){
   clearT();detach(r);if(cur===r)cur=null;
-  st="idle";ignore=false;label();
-  if(wantStart){wantStart=false;if(holding)launch(false)}
+  st="idle";ignore=false;lastEnd=Date.now();label();
+  if(wantStart){wantStart=false;if(holding||keepOn)schedule(false)}
  }
  // Engine never reported "end" (silent WebKit hang): force-discard it so the next press always gets a fresh one.
  function discardNow(){
   var r=cur;clearT();commit();cur=null;kill(r);
-  st="idle";ignore=false;label();
-  if(wantStart){wantStart=false;if(holding)launch(false)}
+  st="idle";ignore=false;lastEnd=Date.now()+700;label(); // the old engine may still hold the mic: wait longer
+  if(wantStart){wantStart=false;if(holding||keepOn)schedule(false)}
  }
  function armSafe(r){if(safeT)clearTimeout(safeT);safeT=setTimeout(function(){safeT=null;if(cur===r){dbg("paksa reset");discardNow()}},1500)}
- // Cancel the current session (tab change, Periksa, page hidden, or manual stop). Late events from it are ignored,
+ // Cancel the current session (tab change, Periksa, page hidden, too-short press…). Late events from it are ignored,
  // and the next press waits for its "end" instead of racing it.
  window.vnStop=function(){
-  holding=false;wantStart=false;
+  holding=false;wantStart=false;keepOn=false;accepting=false;
+  if(closeT){clearTimeout(closeT);closeT=null}if(idleT){clearTimeout(idleT);idleT=null}
+  if(pendT){clearTimeout(pendT);pendT=null}
   var r=cur;
   if(r&&st!=="idle"){
    ignore=true;clearT();st="stopping";
@@ -842,17 +825,31 @@ $("check").onclick=check;$("next").onclick=next;
  };
  document.addEventListener("visibilitychange",function(){if(document.hidden&&st!=="idle")vnStop()});
  window.addEventListener("pagehide",function(){if(st!=="idle")vnStop()});
+ // Pause = close the gate, keep the microphone running.
+ function pause(){holding=false;wantStart=false;accepting=false;if(closeT){clearTimeout(closeT);closeT=null}label()}
+ function bumpIdle(){
+  if(idleT)clearTimeout(idleT);
+  idleT=setTimeout(function(){idleT=null;if(!holding&&st!=="idle"){vnStop();say("Mikrofon dimatikan karena lama tidak dipakai. Tahan tombol untuk mulai lagi.","")}},90000);
+ }
+ // The release of the button (plus a short grace period for the engine's last words) closes the gate.
+ function closeGate(){
+  closeT=null;accepting=false;label();
+  if(heard){quiet=0;return}
+  if(nAns)return;
+  say("Suara tidak terdengar. Coba lagi.","fb no");
+  if(++quiet>=2){keepOn=false;discardNow();rescue()}
+ }
  function nShow(){
-  vnStop();
+  pause();
   nAns=false;resetDictation();var d=D[nOrder[ni]];
   $("npos").textContent="Kata "+(ni+1)+" dari "+nOrder.length;
   $("nscore").textContent="Benar: "+nRight;
   $("nprog").style.width=(ni/nOrder.length*100)+"%";
   $("nask").textContent=nEn?"Ucapkan bahasa Indonesia dari:":"Ucapkan bahasa Inggris dari:";
   $("nprompt").textContent=nEn?d[0].join(" / "):d[1].join(" / ");
-  $("nheard").textContent=SR?"Ketuk Mulai bicara, ucapkan jawabanmu, lalu ketuk lagi untuk selesai.":"Gunakan dikte keyboard iPhone atau kolom jawaban alternatif.";$("nheard").style.color="var(--muted)";
-  $("nmanualwrap").hidden=false;$("nmanual").value="";
+  $("nheard").textContent="Tahan tombol mikrofon sambil mengucapkan jawabanmu.";$("nheard").style.color="var(--muted)";
   $("nfb").innerHTML="";$("nfb").className="";
+  var dc=$("ndict");dc.value="";dc.readOnly=false;dc.hidden=false;
   $("nmic").hidden=false;$("ncheck").hidden=true;$("nnext").hidden=true;label();
  }
  window.vnStart=function(list){
@@ -862,8 +859,34 @@ $("check").onclick=check;$("next").onclick=next;
   ni=0;nRight=0;nWrong=[];
   $("ndone").hidden=true;$("ncard").hidden=false;nShow();
  };
+ // Start a new recognizer, but never while the OS is still releasing the mic of the previous one (or finishing TTS).
+ function schedule(isRetry){
+  if(pendT){clearTimeout(pendT);pendT=null}
+  var busy=false;try{var ss=window.speechSynthesis;busy=!!(ss&&(ss.speaking||ss.pending))}catch(e){}
+  var wait=Math.max(0,lastEnd+(isIOS?700:350)-Date.now())+(busy?300:0);
+  releaseTTS();
+  if(wait<=0){launch(isRetry);return}
+  say("Menyiapkan mikrofon…","");dbg("tunggu "+wait+"ms");
+  pendT=setTimeout(function(){pendT=null;if((holding||keepOn)&&st==="idle"&&!cur&&!nAns&&!rescuing){if(accepting)say("");launch(isRetry)}},wait);
+ }
+ // Two silent sessions in a row = the audio input is stuck (typical after the first use on phones).
+ // Open and immediately close a raw mic stream to reset the OS audio session, then let the user try again.
+ function rescue(){
+  if(rescuing)return;rescuing=true;quiet=0;dbg("reset mikrofon");
+  say("Mikrofon macet, sedang di-reset…","fb no");
+  var fin=false;
+  function once(){if(fin)return;fin=true;rescuing=false;lastEnd=Date.now()+500;say("Mikrofon sudah di-reset. Tahan tombol lalu bicara lagi.","")}
+  setTimeout(once,2500);
+  try{
+   navigator.mediaDevices.getUserMedia({audio:true}).then(function(m){
+    try{m.getTracks().forEach(function(t){t.stop()})}catch(e){}
+    setTimeout(once,400);
+   }).catch(function(){once()});
+  }catch(e){once()}
+ }
  function launch(isRetry){
-  var r,got=false,fatal=false;
+  lastLen=0;startIdx=0;
+  var r,got=false,fatal=false,nospeech=false,aborts=0;
   try{
    releaseTTS();
    r=new SR();cur=r;st="starting";ignore=false;
@@ -873,18 +896,20 @@ $("check").onclick=check;$("next").onclick=next;
    r.onstart=function(){
     if(cur!==r||ignore)return;
     alive();dbg("mulai");
-    if(st==="starting"){st="listening";clearT();say("Mendengarkan… silakan bicara.","");timer=setTimeout(function(){if(cur===r&&st==="listening"&&!heard){vnStop();say("Tidak ada suara yang masuk. Pastikan mikrofon diizinkan, lalu coba lagi.","fb no")}},10000)}
+    if(st==="starting"){st="listening";clearT();if(accepting)say("Mendengarkan… silakan bicara.","");label()}
    };
    r.onaudiostart=function(){if(cur===r&&!ignore){alive();dbg("mikrofon aktif")}};
    r.onspeechstart=function(){if(cur===r&&!ignore)dbg("suara terdeteksi")};
    r.onspeechend=function(){if(cur===r&&!ignore)dbg("selesai bicara")};
    r.onresult=function(e){
-    if(cur!==r||ignore||nAns)return;
+    if(cur!==r||ignore)return;
     got=true;alive();
     if(timer){clearTimeout(timer);timer=null}if(hardT){clearTimeout(hardT);hardT=null}
     // Rebuild from the engine's complete result list for this session: no appending, so no duplicated words.
     var segs=[],it="",rs=e.results;
-    for(var k=0;k<rs.length;k++){
+    lastLen=rs.length;
+    if(!accepting){if(st==="stopping")armSafe(r);return}   // mic is paused: hear nothing
+    for(var k=startIdx;k<rs.length;k++){
      var res=rs[k],t0=res[0]&&res[0].transcript?res[0].transcript.trim():"";
      if(!t0)continue;
      if(res.isFinal){var al=[];for(var m=0;m<res.length;m++)if(res[m]&&res[m].transcript)al.push(res[m].transcript.trim());segs.push({t:t0,alts:al})}
@@ -898,10 +923,11 @@ $("check").onclick=check;$("next").onclick=next;
    r.onnomatch=function(){if(cur!==r||ignore)return;got=true;dbg("tidak dikenali");if(!heard)say("Suara tidak dikenali. Coba ucapkan lebih jelas.","fb no");if(st==="stopping")armSafe(r)};
    r.onerror=function(e){
     if(cur!==r||ignore)return;
-    got=true;dbg("error: "+e.error);
-    if(e.error==="no-speech"){if(!holding&&!heard)say("Suara tidak terdengar. Coba lagi.","fb no")}
+    if(e.error!=="aborted")got=true;dbg("error: "+e.error);
+    if(e.error==="aborted"){aborts++;if(st==="stopping")armSafe(r);return}
+    if(e.error==="no-speech"){nospeech=true;if(!holding&&!heard)say("Suara tidak terdengar. Coba lagi.","fb no")}
     else{
-     fatal=true;clearT();$("nmanualwrap").hidden=false;
+     fatal=true;clearT();
      if(e.error==="not-allowed"||e.error==="service-not-allowed")say("Mikrofon diblokir (kode: "+e.error+"). Izinkan mikrofon untuk situs ini di pengaturan browser"+(isIOS&&standalone?", atau buka lewat Safari, bukan ikon homescreen":"")+".","fb no");
      else if(e.error==="network")say("Pengenalan suara butuh internet. Cek koneksimu (kode: network).","fb no");
      else if(e.error==="audio-capture")say("Mikrofon tidak terdeteksi (kode: audio-capture).","fb no");
@@ -913,14 +939,17 @@ $("check").onclick=check;$("next").onclick=next;
     if(cur!==r)return;
     dbg("berhenti");
     var fast=Date.now()-lastStart<500;fastEnds=fast?fastEnds+1:0;
-    // The engine closed the session by itself (silence / time limit) while the user session is still active:
-    // keep what was recognized and restart listening, so a pause never loses words.
-    var cont=holding&&!ignore&&st==="listening"&&!fatal&&fastEnds<3;
+    // The engine closed the session by itself (silence / time limit) while the button is still held:
+    // keep what was recognized and keep listening, so a pause never loses words.
+    var cont=(holding||keepOn)&&!ignore&&st==="listening"&&!fatal&&fastEnds<3;
     var silent=!got&&!ignore&&!heard;
     commit();
     if(cont){wantStart=true;dbg("lanjut mendengarkan")}
+    var dead=!ignore&&!heard&&(Date.now()-lastStart)>=1000&&(!got||nospeech);
+    if(aborts&&!heard&&!ignore&&isIOS&&standalone)say("iPhone membatalkan mikrofon di mode ikon homescreen. Hapus ikon lama, buka lewat Safari, lalu tambahkan ke Layar Utama lagi.","fb no");
     settle(r);
     if(silent&&!cont)say("Suara tidak terdengar. Coba lagi.","fb no");
+    if(!cont){if(dead){quiet++;if(quiet>=2)rescue()}else if(heard||(got&&!nospeech))quiet=0}
    };
    label();
    lastStart=Date.now();r.start();dbg("start() dipanggil");
@@ -930,66 +959,71 @@ $("check").onclick=check;$("next").onclick=next;
     if(cur!==r||st!=="starting")return;
     dbg("tidak ada respons");
     discardNow();
-    if(!isRetry&&holding)setTimeout(function(){if(holding&&st==="idle"&&!cur&&!nAns)launch(true)},350);
+    if(!isRetry&&holding)schedule(true);
     else say("Mikrofon tidak merespons. Periksa izin mikrofon lalu coba lagi.","fb no");
    },2500);
    hardT=setTimeout(function(){if(cur===r&&(st==="starting"||st==="listening")){vnStop();say("Mikrofon tidak merespons. Periksa izin mikrofon lalu coba lagi.","fb no")}},30000);
   }catch(e){
    dbg("gagal: "+(e&&e.name||"?"));
    var bad=cur;clearT();cur=null;kill(bad);st="idle";ignore=false;label();
-   $("nmanualwrap").hidden=false;say("Pengenalan suara tidak bisa dimulai. Gunakan dikte keyboard atau ketik jawaban.","fb no");
+   say("Pengenalan suara tidak bisa dimulai di browser ini.","fb no");
   }
  }
  function begin(){
   if(nAns)return;
-  if(!SR){holding=false;hint();$("nmanualwrap").hidden=false;try{$("nmanual").focus()}catch(e){}say("Gunakan dikte keyboard atau ketik jawaban pada kolom alternatif.","fb no");return}
-  if(st==="starting"||st==="listening")return;
-  // A fresh tap starts a fresh attempt (re-record). The recognizer may auto-resume after internal time limits while the user keeps the session active.
+  if(!SR){hint();say("Pengenalan suara tidak tersedia di browser ini.","fb no");return}
+  if(rescuing)return;
+  // A fresh press starts a fresh attempt (re-record). Words are only carried over when the engine auto-resumes during one hold.
   resetDictation();fastEnds=0;
   elHeard.textContent="…";elHeard.style.color="var(--muted)";elCheck.hidden=true;
-  if(st==="stopping"){discardNow();dbg("sesi lama dibuang")}   // launch tetap di dalam gestur sentuhan
-  launch(false);
+  accepting=true;keepOn=true;bumpIdle();
+  if(closeT){clearTimeout(closeT);closeT=null}
+  if(cur&&(st==="listening"||st==="starting")){startIdx=lastLen;dbg("lanjut (mic tetap hidup)");label();return}
+  if(pendT){label();return}
+  if(st==="stopping"){wantStart=true;dbg("menunggu sesi lama selesai");return}
+  schedule(false);
  }
  function end(){
   if(!holding)return;holding=false;holdPid=null;
-  if(wantStart){wantStart=false;say("Mikrofon belum siap. Ketuk lagi sebentar.","fb no");return}
+  if(wantStart){wantStart=false;return}
+  if(pendT){accepting=false;say("Mikrofon sedang disiapkan. Tahan lagi sebentar.","fb no");return}
   var r=cur;
   if(!r||(st!=="starting"&&st!=="listening"))return;
-  
-  clearT();dbg("dilepas");st="stopping";
-  try{r.stop()}catch(e){vnStop();return}
-  hardT=setTimeout(function(){hardT=null;if(cur===r&&st==="stopping"&&!ignore){var had=!!heard;discardNow();if(!had)say("Suara tidak terdengar. Coba lagi.","fb no")}},6000);
+  if(Date.now()-holdAt<350){accepting=false;label();say("Tahan tombol sambil bicara, lepas setelah selesai.","fb no");return}
+  dbg("dijeda (mic tetap hidup)");label();
+  if(closeT)clearTimeout(closeT);
+  closeT=setTimeout(closeGate,900);
  }
- // Duolingo-style tap-to-toggle: no press-and-hold gesture is required on touch screens.
- elMic.addEventListener("click",function(e){
-  e.preventDefault();
-  if(nAns)return;
-  if(holding||st==="starting"||st==="listening")end();
-  else{holding=true;holdAt=Date.now();begin()}
+ elMic.addEventListener("pointerdown",function(e){
+  if(e.pointerType==="mouse"&&e.button!==0)return;
+  e.preventDefault();holding=true;holdAt=Date.now();holdPid=e.pointerId;
+  try{elMic.setPointerCapture(e.pointerId)}catch(x){}
+  begin();
  });
+ elMic.addEventListener("pointerup",end);
+ elMic.addEventListener("pointercancel",end);
+ elMic.addEventListener("lostpointercapture",end);
  elMic.addEventListener("contextmenu",function(e){e.preventDefault()});
-
- $("nmanualuse").onclick=function(){
-  if(nAns)return;
-  var value=$("nmanual").value.replace(/\s+/g," ").trim();
-  if(!value){say("Masukkan atau dikte jawaban terlebih dahulu.","fb no");return}
-  resetDictation();sessSegs=[{t:value,alts:[value]}];heard=value;paint();elCheck.hidden=false;say("Jawaban siap diperiksa.","");
- };
+ elMic.addEventListener("keydown",function(e){if((e.key===" "||e.key==="Enter")&&!e.repeat){e.preventDefault();holding=true;holdAt=Date.now();begin()}});
+ elMic.addEventListener("keyup",function(e){if(e.key===" "||e.key==="Enter"){e.preventDefault();end()}});
+ elMic.addEventListener("click",function(e){e.preventDefault()});
+ $("ndict").addEventListener("input",function(){if(!nAns)elCheck.hidden=!this.value.trim()});
+ $("ndict").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();if(!elCheck.hidden)elCheck.click()}});
  $("ncheck").onclick=function(){
   if(nAns)return;
-  var segs=allSegs(true),top=txt(segs)||heard;
+  var typed=$("ndict").value.replace(/\s+/g," ").trim();
+  var segs=typed?[{t:typed,alts:[typed]}]:allSegs(true),top=txt(segs);
   if(!top)return;
+  if(typed){heard=typed;elHeard.textContent="Terdengar: "+typed;elHeard.style.color="var(--ink)"}
   var d=D[nOrder[ni]],j=judge(candidates(segs),d),ok=j.s>0,ans=(nEn?d[1]:d[0]).join(" / ");
-  nAns=true;holding=false;wantStart=false;
-  if(st!=="idle")discardNow();   // buang paksa sesi lama, jangan menunggu onend yang bisa telat/tidak datang
-  else clearT();
+  pause();nAns=true;
   // If one of the engine's OWN alternative readings is what matched, show that reading; never show the expected text itself.
   if(ok&&j.c&&j.c!==top){heard=j.c;elHeard.textContent="Terdengar: "+heard;elHeard.style.color="var(--ink)"}
   if(ok)nRight++;else nWrong.push(nOrder[ni]);
   $("nscore").textContent="Benar: "+nRight;
   $("nfb").className="fb "+(ok?"ok":"no");
   $("nfb").innerHTML=(ok?"Benar!"+(j.s===1?" (pelafalanmu cukup mirip)":""):"Belum tepat.")+" Jawaban: <b>"+ans+"</b>";
-  $("nmic").hidden=true;$("ncheck").hidden=true;$("nnext").hidden=false;$("nnext").focus();
+  $("nmic").hidden=true;$("ncheck").hidden=true;$("nnext").hidden=false;$("ndict").readOnly=true;try{$("ndict").blur()}catch(e){}$("nnext").focus();
  };
  $("nnext").onclick=function(){
   ni++;
