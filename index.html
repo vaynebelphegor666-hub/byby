@@ -1,0 +1,1288 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f6f54">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f3f6f1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Kresna Vocab">
+<title>Kresna Vocabulary - Selected</title>
+<meta name="claude:search" content="Vocabulary practice page for Class C with a word list and quiz-style drills. Switch between English-to-Indonesian and Indonesian-to-English, type answers, and get instant feedback. Looks like a simple flashcard or vocabulary trainer app.">
+
+<style>
+:root{--bg:#f3f6f1;--surface:#ffffff;--ink:#1d2a24;--muted:#5d6b63;--line:#d3ddd5;--accent:#1f6f54;--accent-ink:#ffffff;--ok:#1b7a43;--okbg:#e0f2e6;--bad:#b3322a;--badbg:#fbe5e2;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121a16;--surface:#1b2620;--ink:#e6efe9;--muted:#9bb0a3;--line:#2f3f36;--accent:#5fcf9f;--accent-ink:#0c1a13;--ok:#6fdc9a;--okbg:#1b3a29;--bad:#ff8a80;--badbg:#3d1f1c}}
+:root[data-theme="dark"]{--bg:#121a16;--surface:#1b2620;--ink:#e6efe9;--muted:#9bb0a3;--line:#2f3f36;--accent:#5fcf9f;--accent-ink:#0c1a13;--ok:#6fdc9a;--okbg:#1b3a29;--bad:#ff8a80;--badbg:#3d1f1c}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Georgia,"Iowan Old Style","Times New Roman",serif;line-height:1.5}
+main{max-width:620px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:1.5rem;margin:0 0 4px;letter-spacing:-.01em}
+p.sub{margin:0 0 18px;color:var(--muted);font-size:.95rem}
+.tabs,.dir{display:flex;gap:8px;margin-bottom:14px}
+button,input{font:inherit}
+.tab,.chip{flex:1;padding:10px 12px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;cursor:pointer;font-family:system-ui,sans-serif;font-size:.92rem}
+.tab[aria-selected="true"],.chip[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:18px}
+.meta{display:flex;justify-content:space-between;color:var(--muted);font-family:system-ui,sans-serif;font-size:.85rem;margin-bottom:10px}
+.bar{height:6px;background:var(--line);border-radius:3px;margin-bottom:16px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);width:0;transition:width .25s}
+.q{font-size:2rem;line-height:1.2;margin:6px 0 4px;font-weight:700}
+.lbl{color:var(--muted);font-family:system-ui,sans-serif;font-size:.85rem}
+input[type=text],input[type=search]{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font-size:1.1rem;margin:12px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.btn{padding:11px 16px;border-radius:10px;border:1.5px solid var(--accent);background:var(--accent);color:var(--accent-ink);cursor:pointer;font-family:system-ui,sans-serif;font-size:.95rem}
+.btn.alt{background:transparent;color:var(--ink);border-color:var(--line)}
+.fb{margin-top:14px;padding:12px 14px;border-radius:10px;font-family:system-ui,sans-serif;font-size:.95rem}
+.fb.ok{background:var(--okbg);color:var(--ok)}
+.fb.no{background:var(--badbg);color:var(--bad)}
+.fb b{font-family:Georgia,serif;font-size:1.1rem}
+ul.list{list-style:none;margin:0;padding:0}
+ul.list li{display:flex;justify-content:space-between;gap:12px;padding:10px 2px;border-bottom:1px solid var(--line)}
+ul.list li span:first-child{font-weight:700}
+ul.list li span:last-child{color:var(--muted);text-align:right}
+.end{text-align:center}.end .q{font-size:2.4rem}
+.spk{border:0;background:transparent;cursor:pointer;font-size:1rem;padding:2px 6px;border-radius:6px}
+.opts{display:grid;gap:10px;margin-top:14px}
+.opt{width:100%;text-align:left;padding:14px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font-family:system-ui,sans-serif;font-size:1rem;cursor:pointer}
+.opt.ok{background:var(--okbg);border-color:var(--ok);color:var(--ok)}
+.opt.no{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
+.part{display:block;width:100%;text-align:left;padding:18px;border:1.5px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);cursor:pointer;margin-bottom:12px;font-family:system-ui,sans-serif}
+.part b{display:block;font-size:1.1rem;margin-bottom:4px;font-family:Georgia,serif}
+.part span{color:var(--muted);font-size:.9rem}
+.vrow{display:flex;align-items:center;gap:10px;margin:8px 0}
+.vform{flex:1;font-size:1.5rem;font-weight:700}
+.vsel{padding:10px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font-size:1rem;font-family:system-ui,sans-serif}
+[hidden]{display:none!important}
+
+/* Mobile / iPhone refinements */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-behavior:smooth}
+body{min-height:100vh;min-height:100dvh;-webkit-tap-highlight-color:transparent;overscroll-behavior-y:contain}
+main{width:100%;padding:calc(18px + env(safe-area-inset-top,0px)) 14px calc(32px + env(safe-area-inset-bottom,0px))}
+button,.opt,.part,.tab,.chip{-webkit-appearance:none;appearance:none;touch-action:manipulation}
+button{min-height:44px}
+input,select{max-width:100%;-webkit-appearance:none;appearance:none}
+input[type=text],input[type=search]{font-size:16px;min-height:48px}
+.dir{flex-wrap:wrap}
+.chip{min-width:0;white-space:normal;line-height:1.25}
+.row{align-items:stretch}
+.row .btn{flex:1 1 auto}
+.vrow{flex-wrap:wrap}
+.vform{min-width:0;overflow-wrap:anywhere}
+.vsel{min-height:44px}
+.opt{text-align:left;min-height:52px;line-height:1.35;overflow-wrap:anywhere}
+.part{min-height:64px}
+@media(max-width:480px){
+  main{padding-left:12px;padding-right:12px}
+  h1{font-size:1.35rem}
+  .card{padding:15px;border-radius:13px}
+  .q{font-size:clamp(1.55rem,7vw,2rem);overflow-wrap:anywhere}
+  .end .q{font-size:2.1rem}
+  .dir .chip{flex:1 1 calc(50% - 4px)}
+  .tabs .tab{padding:11px 8px}
+  .row .btn{padding:11px 10px;font-size:.9rem}
+  ul.list li{align-items:flex-start;gap:8px}
+  ul.list li span:last-child{max-width:45%;overflow-wrap:anywhere}
+}
+@media(max-width:360px){
+  .row .btn{flex-basis:100%}
+  .dir .chip{flex-basis:100%}
+}
+
+/* THE WEEKND ERA THEMES */
+:root{--bg:#08090d;--surface:#14151d;--ink:#f4f1ef;--muted:#aaa6ad;--line:#34313a;--accent:#b51f32;--accent-ink:#fff;--ok:#74d49a;--okbg:#183326;--bad:#ff8d91;--badbg:#3a1b22}
+body{font-family:Arial,Helvetica,sans-serif;background:radial-gradient(ellipse at 50% -15%,rgba(157,20,39,.28),transparent 45%),var(--bg);transition:background .35s,color .35s}
+main{max-width:760px;padding-top:calc(18px + env(safe-area-inset-top,0px))}
+h1,.part b,.q{font-family:Georgia,'Times New Roman',serif;letter-spacing:.01em}
+.card,.part,.era-panel,.music-panel{background:linear-gradient(145deg,rgba(255,255,255,.045),transparent 55%),var(--surface);border-color:var(--line);box-shadow:0 12px 34px rgba(0,0,0,.18)}
+.btn,.tab[aria-selected=true],.chip[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.part{border-radius:16px;position:relative;overflow:hidden}
+.part:active,.btn:active,.chip:active{transform:scale(.985)}
+.era-panel,.music-panel{border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:16px;overflow:hidden}
+.eyebrow{font:700 .68rem/1.4 Arial,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+.theme-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:12px}
+.theme-choice{border:1px solid var(--line);background:rgba(255,255,255,.035);color:var(--ink);border-radius:12px;padding:12px;text-align:left;min-height:68px;font:700 .86rem Arial,sans-serif;cursor:pointer}
+.theme-choice small{display:block;font-weight:400;color:var(--muted);margin-top:5px;font-size:.72rem}
+.theme-choice[aria-pressed=true]{outline:2px solid var(--accent);background:color-mix(in srgb,var(--accent) 16%,var(--surface))}
+.music-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px}
+.music-head h2{font:700 1.18rem Georgia,serif;margin:4px 0}
+.album-frame{width:100%;height:352px;border:0;border-radius:14px;background:#08090d;display:block}
+.music-links{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 14px}
+.music-links a{display:inline-flex;align-items:center;padding:10px 12px;border-radius:10px;border:1px solid var(--line);color:var(--ink);text-decoration:none;font:600 .82rem Arial,sans-serif}
+.track-list{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;counter-reset:track}
+.track{display:flex;align-items:center;gap:10px;padding:9px 2px;border-bottom:1px solid var(--line);font-size:.82rem;min-width:0}
+.track-num{color:var(--muted);font:700 .72rem Arial,sans-serif;width:20px;flex:none}
+.track-name{overflow-wrap:anywhere}
+:root[data-theme=after-hours]{--bg:#09070b;--surface:#171017;--ink:#fff1ed;--muted:#c29da3;--line:#4b202a;--accent:#e21d39;--accent-ink:#fff}
+:root[data-theme=dawn-fm]{--bg:#17100a;--surface:#241a11;--ink:#fff0d6;--muted:#c7a77c;--line:#604324;--accent:#e69a35;--accent-ink:#211307}
+:root[data-theme=starboy]{--bg:#07090d;--surface:#111720;--ink:#edf4ff;--muted:#9eafc3;--line:#29394e;--accent:#c3d3e8;--accent-ink:#07101b}
+:root[data-theme=hurry-up]{--bg:#111114;--surface:#1b1b20;--ink:#f2f1ef;--muted:#a5a3a1;--line:#3b3a3d;--accent:#d7d4d0;--accent-ink:#151518}
+:root[data-theme=bbtm]{--bg:#100c08;--surface:#1c1710;--ink:#fff4d8;--muted:#c2a76d;--line:#594523;--accent:#d3a849;--accent-ink:#1b1305}
+:root[data-theme=after-hours] body{background:radial-gradient(ellipse at 50% 0%,#5b101d 0,transparent 45%),var(--bg)}
+:root[data-theme=dawn-fm] body{background:radial-gradient(ellipse at 50% -10%,#704018 0,transparent 48%),repeating-linear-gradient(0deg,transparent 0 5px,rgba(255,190,100,.018) 6px),var(--bg)}
+:root[data-theme=starboy] body{background:radial-gradient(ellipse at 80% 0%,#172e50 0,transparent 42%),var(--bg)}
+:root[data-theme=hurry-up] body{background:radial-gradient(ellipse at 50% -15%,#4a4a50 0,transparent 45%),var(--bg)}
+:root[data-theme=bbtm] body{background:radial-gradient(ellipse at 50% 0%,#5c451b 0,transparent 43%),var(--bg)}
+.spk,#say,#show,#msay,#vsay{display:none!important}
+@media(max-width:520px){.track-list{grid-template-columns:1fr}.theme-grid{grid-template-columns:1fr 1fr}.music-head{display:block}}
+
+/* ERA ART DIRECTION — each era changes the visual language, not only the palette */
+.era-panel{position:relative;isolation:isolate}
+.era-panel:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.7;border-radius:inherit}
+
+.theme-choice{position:relative;overflow:hidden;transition:transform .22s ease,box-shadow .22s ease,border-radius .22s ease;min-height:82px}
+.theme-choice:after{content:"";position:absolute;inset:auto -12% -35% 35%;height:45px;transform:rotate(-13deg);background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--accent) 35%,transparent),transparent);pointer-events:none}
+.theme-choice[aria-pressed=true]{box-shadow:0 0 0 1px var(--accent),0 10px 30px color-mix(in srgb,var(--accent) 20%,transparent)}
+.music-panel{position:relative}
+.player-hint{font:700 .68rem/1.5 Arial,sans-serif;letter-spacing:.14em;color:var(--muted);margin:0 0 9px}
+.album-frame{box-shadow:0 12px 30px rgba(0,0,0,.28)}
+.track{transition:background .2s,padding .2s}
+.track:hover{background:rgba(255,255,255,.045);padding-left:8px}
+:root[data-theme=after-hours] body{background-image:linear-gradient(115deg,transparent 0 47%,rgba(226,29,57,.045) 47.2%,transparent 48%),radial-gradient(ellipse at 50% 0%,#5b101d 0,transparent 45%),var(--bg)}
+:root[data-theme=after-hours] .era-panel{border-radius:5px 22px 5px 22px;border-top:3px solid var(--accent)}
+:root[data-theme=after-hours] .era-panel:before{background:repeating-linear-gradient(125deg,transparent 0 18px,rgba(226,29,57,.055) 19px 20px)}
+:root[data-theme=after-hours] .theme-choice{border-radius:4px 14px 4px 14px;text-transform:uppercase;letter-spacing:.06em}
+:root[data-theme=after-hours] h1,:root[data-theme=after-hours] .music-head h2{letter-spacing:.12em;text-transform:uppercase;text-shadow:0 0 22px rgba(226,29,57,.28)}
+:root[data-theme=dawn-fm] body{background-image:repeating-linear-gradient(0deg,transparent 0 5px,rgba(255,190,100,.025) 6px),radial-gradient(ellipse at 50% -10%,#704018 0,transparent 48%),var(--bg)}
+:root[data-theme=dawn-fm] .era-panel,:root[data-theme=dawn-fm] .music-panel{border-radius:28px 28px 12px 12px;border-top:5px double var(--accent)}
+:root[data-theme=dawn-fm] .era-panel:before{background:repeating-linear-gradient(0deg,transparent 0 9px,rgba(230,154,53,.07) 10px 11px);mask-image:linear-gradient(to bottom,black,transparent)}
+:root[data-theme=dawn-fm] .theme-choice{border-radius:24px 24px 8px 8px;font-family:Georgia,serif;letter-spacing:.04em}
+:root[data-theme=dawn-fm] h1,:root[data-theme=dawn-fm] .music-head h2{font-family:Georgia,serif;font-weight:400;letter-spacing:.04em}
+:root[data-theme=starboy] body{background-image:linear-gradient(rgba(90,150,220,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(90,150,220,.035) 1px,transparent 1px),radial-gradient(ellipse at 80% 0%,#172e50 0,transparent 42%),var(--bg);background-size:32px 32px,32px 32px,auto,auto}
+:root[data-theme=starboy] .era-panel,:root[data-theme=starboy] .music-panel{border-radius:3px;border:1px solid #536984;box-shadow:8px 8px 0 rgba(70,110,160,.13),0 16px 36px rgba(0,0,0,.3)}
+:root[data-theme=starboy] .theme-choice{border-radius:3px;clip-path:polygon(0 0,92% 0,100% 22%,100% 100%,8% 100%,0 78%);text-transform:uppercase;letter-spacing:.1em}
+:root[data-theme=starboy] h1,:root[data-theme=starboy] .music-head h2{font-family:Arial,sans-serif;font-style:italic;text-transform:uppercase;letter-spacing:.12em}
+:root[data-theme=hurry-up] body{background-image:linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(180deg,#29292d 0,transparent 330px),var(--bg);background-size:48px 48px,auto,auto}
+:root[data-theme=hurry-up] .era-panel,:root[data-theme=hurry-up] .music-panel{border-radius:0;border-left:0;border-right:0;border-top:1px solid #777;border-bottom:1px solid #777;background:linear-gradient(110deg,rgba(255,255,255,.07),transparent 55%),var(--surface)}
+:root[data-theme=hurry-up] .theme-choice{border-radius:0;background:linear-gradient(135deg,#29292d,#121215);text-transform:uppercase;letter-spacing:.12em;font-size:.74rem}
+:root[data-theme=hurry-up] h1,:root[data-theme=hurry-up] .music-head h2{font-family:Arial,sans-serif;font-weight:300;letter-spacing:.18em;text-transform:uppercase}
+:root[data-theme=bbtm] body{background-image:radial-gradient(ellipse at 50% 0%,#5c451b 0,transparent 43%),linear-gradient(135deg,rgba(211,168,73,.035),transparent 40%),var(--bg)}
+:root[data-theme=bbtm] .era-panel,:root[data-theme=bbtm] .music-panel{border:1px solid #8a6a32;border-radius:18px;outline:1px solid rgba(211,168,73,.18);outline-offset:4px;background:linear-gradient(145deg,rgba(211,168,73,.09),transparent 45%),var(--surface)}
+:root[data-theme=bbtm] .theme-choice{border:1px solid #8a6a32;border-radius:2px 16px 2px 16px;font-family:Georgia,serif;font-style:italic;letter-spacing:.04em}
+:root[data-theme=bbtm] h1,:root[data-theme=bbtm] .music-head h2{font-family:Georgia,serif;font-weight:400;letter-spacing:.06em}
+@media(max-width:520px){.album-frame{height:390px}.theme-choice{min-height:90px}}
+@media(prefers-reduced-motion:reduce){.theme-choice,.track{transition:none}}
+
+</style>
+</head>
+<body>
+<main>
+<div class="era-panel" id="eraPanel">
+ <div class="eyebrow">Choose your era · The Weeknd</div>
+ <div class="theme-grid">
+  <button class="theme-choice" data-theme-choice="after-hours" aria-pressed="true">AFTER HOURS</button>
+  <button class="theme-choice" data-theme-choice="dawn-fm" aria-pressed="false">DAWN FM</button>
+  <button class="theme-choice" data-theme-choice="starboy" aria-pressed="false">STARBOY</button>
+  <button class="theme-choice" data-theme-choice="hurry-up" aria-pressed="false">HURRY UP TOMORROW</button>
+  <button class="theme-choice" data-theme-choice="bbtm" aria-pressed="false">BEAUTY BEHIND THE MADNESS</button>
+ </div>
+</div>
+<div class="music-panel">
+ <div class="music-head"><div><div class="eyebrow">Now playing · The Weeknd</div><h2>HURRY UP TOMORROW</h2><div class="lbl">22 tracks · Full album</div></div><div class="eyebrow">XO · 2025</div></div>
+ <div class="player-hint">PLAY HERE · Pilih lagu dari daftar di dalam player ini. Musik diputar langsung di halaman ini.</div>
+ <iframe class="album-frame" title="The Weeknd — Hurry Up Tomorrow album player" src="https://www.youtube-nocookie.com/embed/videoseries?list=PL9tY0BWXOZFsR0bq1uiKW9udmuJize1b6" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen loading="eager"></iframe>
+ <div class="track-list" id="hutTracks">
+<div class="track"><span class="track-num">01</span><span class="track-name">Wake Me Up</span></div>
+<div class="track"><span class="track-num">02</span><span class="track-name">Cry For Me</span></div>
+<div class="track"><span class="track-num">03</span><span class="track-name">I Can’t Fucking Sing</span></div>
+<div class="track"><span class="track-num">04</span><span class="track-name">São Paulo</span></div>
+<div class="track"><span class="track-num">05</span><span class="track-name">Until We’re Skin & Bones</span></div>
+<div class="track"><span class="track-num">06</span><span class="track-name">Baptized In Fear</span></div>
+<div class="track"><span class="track-num">07</span><span class="track-name">Open Hearts</span></div>
+<div class="track"><span class="track-num">08</span><span class="track-name">Opening Night</span></div>
+<div class="track"><span class="track-num">09</span><span class="track-name">Reflections Laughing</span></div>
+<div class="track"><span class="track-num">10</span><span class="track-name">Enjoy The Show</span></div>
+<div class="track"><span class="track-num">11</span><span class="track-name">Given Up On Me</span></div>
+<div class="track"><span class="track-num">12</span><span class="track-name">I Can’t Wait To Get There</span></div>
+<div class="track"><span class="track-num">13</span><span class="track-name">Timeless</span></div>
+<div class="track"><span class="track-num">14</span><span class="track-name">Niagara Falls</span></div>
+<div class="track"><span class="track-num">15</span><span class="track-name">Take Me Back To LA</span></div>
+<div class="track"><span class="track-num">16</span><span class="track-name">Big Sleep</span></div>
+<div class="track"><span class="track-num">17</span><span class="track-name">Give Me Mercy</span></div>
+<div class="track"><span class="track-num">18</span><span class="track-name">Drive</span></div>
+<div class="track"><span class="track-num">19</span><span class="track-name">The Abyss</span></div>
+<div class="track"><span class="track-num">20</span><span class="track-name">Red Terror</span></div>
+<div class="track"><span class="track-num">21</span><span class="track-name">Without a Warning</span></div>
+<div class="track"><span class="track-num">22</span><span class="track-name">Hurry Up Tomorrow</span></div>
+ </div>
+</div>
+<section id="home">
+<h1>KRESNA VOCABULARY</h1>
+<p class="sub">Pilih vocabulary yang mau dipelajari.</p>
+<button class="part" id="pick5"><b>5th Vocabulary</b></button>
+<button class="part" id="pick6"><b>6th Vocabulary</b></button>
+<button class="part" id="pick10"><b>10th Vocabulary</b></button>
+<button class="part" id="pick11"><b>11th Vocabulary</b></button>
+<button class="part" id="pick12"><b>12th Vocabulary</b></button>
+<button class="part" id="pick13"><b>13th Vocabulary</b></button>
+<button class="part" id="pick16"><b>16th Vocabulary</b></button>
+<button class="part" id="pick17"><b>17th Vocabulary</b></button>
+<button class="part" id="pickDE1"><b>1st Daily Expression</b></button>
+<button class="part" id="pickDE2"><b>2nd Daily Expression</b></button>
+<button class="part" id="pickDE3"><b>3rd Daily Expression</b></button>
+<button class="part" id="pickDE4"><b>4th Daily Expression</b></button>
+<button class="part" id="pickDE5"><b>5th Daily Expression</b></button>
+<button class="part" id="pickDE6"><b>6th Daily Expression</b></button>
+</section>
+<div id="part2" hidden>
+<button class="btn alt" id="back" style="margin-bottom:14px">← Kembali</button>
+<h1 id="ptitle">Vocabulary Part 2 💪🏻</h1>
+<p class="sub">Pelajari daftar kata, lalu latihan untuk mengujinya.</p>
+<div class="dir" id="sets">
+<button class="chip" id="s1" aria-pressed="true">4th Vocab</button>
+<button class="chip" id="s2" aria-pressed="false">5th Vocab</button>
+<button class="chip" id="s3" aria-pressed="false">6th Vocab</button>
+<button class="chip" id="s4" aria-pressed="false">2nd Daily Exp.</button>
+<button class="chip" id="s5" aria-pressed="false" hidden>7th Vocab</button>
+<button class="chip" id="s6" aria-pressed="false" hidden>1st Vocab</button>
+<button class="chip" id="s7" aria-pressed="false" hidden>2nd Vocab</button>
+<button class="chip" id="s8" aria-pressed="false" hidden>3rd Vocab</button>
+<button class="chip" id="s9" aria-pressed="false" hidden>1st Daily Exp.</button>
+<button class="chip" id="s10" aria-pressed="false" hidden>8th Vocab</button>
+<button class="chip" id="s11" aria-pressed="false" hidden>9th Vocab</button>
+<button class="chip" id="s12" aria-pressed="false" hidden>3rd Daily Exp.</button>
+<button class="chip" id="s13" aria-pressed="false" hidden>10th Vocab</button>
+<button class="chip" id="s14" aria-pressed="false" hidden>11th Vocab</button>
+<button class="chip" id="s15" aria-pressed="false" hidden>12th Vocab</button>
+<button class="chip" id="s16" aria-pressed="false" hidden>4th Daily Exp.</button>
+<button class="chip" id="s17" aria-pressed="false" hidden>13th Vocab</button>
+<button class="chip" id="s18" aria-pressed="false" hidden>14th Vocab</button>
+<button class="chip" id="s19" aria-pressed="false" hidden>15th Vocab</button>
+<button class="chip" id="s20" aria-pressed="false" hidden>5th Daily Exp.</button>
+<button class="chip" id="s21" aria-pressed="false" hidden>16th Vocab</button>
+<button class="chip" id="s22" aria-pressed="false" hidden>17th Vocab</button>
+<button class="chip" id="s23" aria-pressed="false" hidden>6th Daily Exp.</button>
+</div>
+<div class="tabs" role="tablist">
+<button class="tab" role="tab" id="t1" aria-selected="false">Daftar kata</button>
+<button class="tab" role="tab" id="t2" aria-selected="true">Latihan</button>
+</div>
+
+<section id="study" hidden>
+<input type="search" id="search" placeholder="Cari kata Inggris atau Indonesia" aria-label="Cari kata">
+<div class="card"><ul class="list" id="list"></ul></div>
+</section>
+
+<section id="quiz">
+<div class="dir">
+<button class="chip" id="d1" aria-pressed="true">Inggris → Indonesia</button>
+<button class="chip" id="d2" aria-pressed="false">Indonesia → Inggris</button>
+</div>
+<div class="card" id="qcard">
+<div class="meta"><span id="pos"></span><span id="score"></span></div>
+<div class="bar"><i id="prog"></i></div>
+<div class="lbl" id="ask"></div>
+<div class="q" id="prompt"></div>
+<input type="text" id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Jawaban">
+<div class="row">
+<button class="btn" id="check">Periksa</button>
+<button class="btn alt" id="say">🔊 Dengarkan</button>
+<button class="btn alt" id="show">Lihat jawaban</button>
+</div>
+<div id="fb" role="status" aria-live="polite"></div>
+<div class="row" style="margin-top:12px"><button class="btn" id="next" hidden>Lanjut</button></div>
+</div>
+<div class="card end" id="done" hidden>
+<div class="lbl">Latihan selesai</div>
+<div class="q" id="final"></div>
+<p class="sub" id="finalmsg"></p>
+<div class="row" style="justify-content:center"><button class="btn" id="again">Ulangi semua</button><button class="btn alt" id="redo" hidden>Ulangi yang salah</button></div>
+</div>
+</section>
+<section id="mc" hidden>
+<div class="dir">
+<button class="chip" id="md1" aria-pressed="true">Inggris → Indonesia</button>
+<button class="chip" id="md2" aria-pressed="false">Indonesia → Inggris</button>
+</div>
+<div class="card" id="mcard">
+<div class="meta"><span id="mpos"></span><span id="mscore"></span></div>
+<div class="bar"><i id="mprog"></i></div>
+<div class="lbl" id="mask">Apa arti ekspresi ini?</div>
+<div class="q" id="mprompt" style="font-size:1.6rem"></div>
+<div class="row" style="margin-top:8px"><button class="btn alt" id="msay">🔊 Dengarkan</button></div>
+<div class="opts" id="opts"></div>
+<div id="mfb" role="status" aria-live="polite"></div>
+<div class="row" style="margin-top:12px"><button class="btn" id="mnext" hidden>Lanjut</button></div>
+</div>
+<div class="card end" id="mdone" hidden>
+<div class="lbl">Latihan selesai</div>
+<div class="q" id="mfinal"></div>
+<p class="sub" id="mfinalmsg"></p>
+<div class="row" style="justify-content:center"><button class="btn" id="magain">Ulangi semua</button><button class="btn alt" id="mredo" hidden>Ulangi yang salah</button></div>
+</div>
+</section>
+<section id="vq" hidden>
+<div class="dir">
+<button class="chip" id="vd1" aria-pressed="true">Inggris → Indonesia</button>
+<button class="chip" id="vd2" aria-pressed="false">Indonesia → Inggris</button>
+</div>
+<div class="card" id="vcard">
+<div class="meta"><span id="vpos"></span><span id="vscore"></span></div>
+<div class="bar"><i id="vprog"></i></div>
+<div class="lbl" id="vask"></div>
+<div id="vbody"></div>
+<div class="row" style="margin-top:12px"><button class="btn" id="vcheck">Periksa</button><button class="btn alt" id="vsay">🔊 Dengarkan</button><button class="btn alt" id="vshow">Lihat jawaban</button></div>
+<div id="vfb" role="status" aria-live="polite"></div>
+<div class="row" style="margin-top:12px"><button class="btn" id="vnext" hidden>Lanjut</button></div>
+</div>
+<div class="card end" id="vdone" hidden>
+<div class="lbl">Latihan selesai</div>
+<div class="q" id="vfinal"></div>
+<p class="sub" id="vfinalmsg"></p>
+<div class="row" style="justify-content:center"><button class="btn" id="vagain">Ulangi semua</button><button class="btn alt" id="vredo" hidden>Ulangi yang salah</button></div>
+</div>
+</section>
+</div>
+</main>
+
+<script>
+
+(function(){
+ var root=document.documentElement, choices=[].slice.call(document.querySelectorAll('[data-theme-choice]'));
+ function setEra(name){root.setAttribute('data-theme',name);choices.forEach(function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-theme-choice')===name))});try{localStorage.setItem('kresna-weeknd-era',name)}catch(e){}}
+ var saved='after-hours';try{saved=localStorage.getItem('kresna-weeknd-era')||saved}catch(e){}
+ if(!choices.some(function(b){return b.getAttribute('data-theme-choice')===saved}))saved='after-hours';
+ setEra(saved);choices.forEach(function(b){b.addEventListener('click',function(){setEra(b.getAttribute('data-theme-choice'))})});
+})();
+
+var SETS={};
+SETS[1]=[
+[["wake up","get up"],["bangun"]],
+[["tidy up"],["merapikan"]],
+[["take a bath","take a shower"],["mandi"]],
+[["brush the teeth"],["menyikat gigi"]],
+[["comb the hair"],["menyisir rambut"]],
+[["get dressed"],["berpakaian"]],
+[["get undressed"],["melepas pakaian"]],
+[["wash"],["mencuci"]],
+[["dry"],["menjemur"]],
+[["iron"],["menyetrika"]],
+[["pray"],["beribadah"]],
+[["do sport","have sport"],["berolahraga"]],
+[["prepare"],["bersiap-siap","mempersiapkan"]],
+[["have a breakfast"],["sarapan"]],
+[["study"],["belajar"]],
+[["work"],["bekerja"]],
+[["relax"],["bersantai"]],
+[["laze"],["bermalas-malasan"]],
+[["have a brunch"],["makan agak siang"]],
+[["have a lunch"],["makan siang"]],
+[["take a rest"],["istirahat"]],
+[["take a nap"],["tidur siang"]],
+[["clean"],["membersihkan"]],
+[["sweep"],["menyapu"]],
+[["mop"],["mengepel"]],
+[["hang out"],["nongkrong"]],
+[["have a dinner"],["makan malam"]],
+[["snack"],["ngemil"]],
+[["have a supper"],["makan larut malam"]],
+[["brush the lesson up"],["mengulang pelajaran"]],
+[["stay up"],["begadang"]],
+[["go to bed","sleep"],["tidur"]],
+[["fall asleep"],["tertidur"]],
+[["oversleep"],["kesiangan"]],
+[["talk in sleep"],["mengigau"]],
+[["feel"],["merasa"]],
+[["snore"],["mendengkur"]],
+[["cough"],["batuk"]],
+[["hiccup"],["cegukan"]],
+[["salivate"],["ngiler"]]
+];
+SETS[2]=[
+[["chat"],["mengobrol"]],
+[["compare"],["membandingkan"]],
+[["confess"],["mengungkapkan"]],
+[["discuss"],["berdiskusi"]],
+[["decide"],["memutuskan"]],
+[["divide"],["membagi"]],
+[["solve"],["memecahkan","menyelesaikan"]],
+[["dominate"],["mendominasi","menguasai"]],
+[["disturb"],["mengganggu"]],
+[["disappear"],["menghilang"]],
+[["disobey"],["melanggar"]],
+[["decrease"],["mengurangi"]],
+[["economize"],["menghemat"]],
+[["enrich"],["memperkaya"]],
+[["dun"],["menagih"]],
+[["face"],["menghadapi"]],
+[["falsify"],["memalsukan"]],
+[["find out"],["mencari tahu"]],
+[["give up"],["menyerah"]],
+[["hesitate"],["meragukan"]],
+[["underestimate"],["meremehkan"]],
+[["free"],["membebaskan"]],
+[["fulfill"],["memenuhi"]],
+[["knock"],["mengetuk"]],
+[["throw"],["melempar","membuang"]]
+];
+SETS[3]=[
+[["treat"],["memperlakukan"]],
+[["educate"],["mengedukasi","mendidik"]],
+[["fund"],["membiayai"]],
+[["take a priority"],["memprioritaskan","mengutamakan"]],
+[["pay attention"],["memperhatikan"]],
+[["ignore"],["mengabaikan"]],
+[["admit"],["mengakui"]],
+[["admire"],["mengagumi"]],
+[["avoid"],["menghindari"]],
+[["influence"],["mempengaruhi","mengajak"]],
+[["implement"],["mengimplementasikan","menerapkan"]],
+[["neglect"],["menelantarkan"]],
+[["restrict"],["membatasi"]],
+[["refuse"],["menolak"]],
+[["obey"],["mematuhi"]],
+[["overcome"],["mengatasi"]],
+[["pretend"],["berpura-pura"]],
+[["postpone"],["menunda"]],
+[["blame"],["menyalahkan"]],
+[["provide"],["menyediakan"]],
+[["regret"],["menyesali"]],
+[["support"],["mendukung"]],
+[["permit"],["mengizinkan"]],
+[["forbid"],["melarang"]],
+[["worry"],["mengkhawatirkan"]]
+];
+var D=SETS[1],cur=1;
+var $=function(i){return document.getElementById(i)};
+function norm(s){return s.toLowerCase().replace(/[^a-z0-9\s]/g," ").replace(/\b(a|an|the|to)\b/g," ").replace(/\s+/g," ").trim()}
+function normId(s){return s.toLowerCase().replace(/[^a-z0-9\s]/g," ").replace(/\s+/g," ").trim()}
+var dirEnId=true,order=[],i=0,right=0,wrong=[],answered=false;
+
+function renderList(f){
+ var q=(f||"").toLowerCase(),h="";
+ D.forEach(function(d,n){
+  var en=d[0].join(" / "),id=d[1].join(" / ");
+  if(!q||en.toLowerCase().indexOf(q)>-1||id.toLowerCase().indexOf(q)>-1)
+   h+="<li><span>"+(n+1)+". "+en+"</span><span>"+id+"</span></li>";
+ });
+ $("list").innerHTML=h||"<li><span>Tidak ada hasil</span></li>";
+}
+function start(idxs){
+ order=idxs.slice();
+ for(var k=order.length-1;k>0;k--){var j=Math.floor(Math.random()*(k+1));var t=order[k];order[k]=order[j];order[j]=t}
+ i=0;right=0;wrong=[];
+ $("done").hidden=true;$("qcard").hidden=false;show();
+}
+function show(){
+ answered=false;var d=D[order[i]];
+ $("pos").textContent="Kata "+(i+1)+" dari "+order.length;
+ $("score").textContent="Benar: "+right;
+ $("prog").style.width=(i/order.length*100)+"%";
+ $("ask").textContent=dirEnId?"Apa bahasa Indonesia dari:":"Apa bahasa Inggris dari:";
+ $("prompt").textContent=dirEnId?d[0].join(" / "):d[1].join(" / ");
+ $("ans").value="";$("ans").disabled=false;$("fb").innerHTML="";$("fb").className="";
+ $("check").hidden=false;$("show").hidden=false;$("next").hidden=true;
+ $("say").hidden=!dirEnId;
+ $("ans").focus();
+}
+function accepted(d){return dirEnId?d[1]:d[0]}
+function shown(d){return accepted(d).join(" / ")}
+function finish(ok,msg){
+ answered=true;$("ans").disabled=true;
+ var d=D[order[i]];
+ if(ok)right++;else wrong.push(order[i]);
+ $("score").textContent="Benar: "+right;
+ $("fb").className="fb "+(ok?"ok":"no");
+ $("fb").innerHTML=msg+" <b>"+shown(d)+"</b>";
+ $("check").hidden=true;$("show").hidden=true;$("next").hidden=false;$("next").focus();
+ $("say").hidden=false;
+}
+function check(){
+ if(answered)return;
+ var v=$("ans").value;if(!v.trim()){$("ans").focus();return}
+ var d=D[order[i]],ok;
+ if(dirEnId){ok=matchAny(v,d[1],normId)}
+ else{
+  var parts=v.split('/').map(function(x){return norm(x)}).filter(Boolean),acc=d[0].map(function(a){return norm(a)});
+  ok=parts.length>0&&parts.every(function(p,n){return acc.indexOf(p)>-1&&parts.indexOf(p)===n});
+ }
+ finish(ok,ok?"Benar!":"Belum tepat. Jawaban:");
+}
+function next(){
+ i++;
+ if(i>=order.length){
+  $("prog").style.width="100%";$("qcard").hidden=true;$("done").hidden=false;
+  $("final").textContent=right+" dari "+order.length;
+  $("finalmsg").textContent=wrong.length?"Masih ada "+wrong.length+" kata yang perlu diulang.":"Semua jawaban benar. Kerja bagus!";
+  $("redo").hidden=!wrong.length;
+ } else show();
+}
+function all(){var a=[];for(var k=0;k<D.length;k++)a.push(k);return a}
+function tab(n){
+ $("study").hidden=n!==1;$("quiz").hidden=!(n===2&&!MC[cur]&&cur!==11);$("mc").hidden=!(n===2&&!!MC[cur]);$("vq").hidden=!(n===2&&cur===11);
+ $("t1").setAttribute("aria-selected",n===1);$("t2").setAttribute("aria-selected",n===2);
+}
+function setDir(en){
+ dirEnId=en;$("d1").setAttribute("aria-pressed",en);$("d2").setAttribute("aria-pressed",!en);start(all());
+}
+$("t1").onclick=function(){tab(1)};$("t2").onclick=function(){tab(2)};
+$("d1").onclick=function(){setDir(true)};$("d2").onclick=function(){setDir(false)};
+$("check").onclick=check;$("next").onclick=next;
+$("show").onclick=function(){if(!answered)finish(false,"Jawaban:")};
+var usVoice=null;
+function pickUSVoice(){
+ var vs=window.speechSynthesis.getVoices();
+ var bad=/albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|fred|junior|kathy|ralph|eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley/i;
+ var pref=['Ava','Samantha','Allison','Google US English','Microsoft Aria','Microsoft Jenny','Microsoft Guy','Alex','Evan','Nicky','Zoe'];
+ var best=null,top=-1;
+ vs.forEach(function(v){
+  var n=v.name||'';
+  if(!/^en[-_]US$/i.test(v.lang)||bad.test(n))return;
+  var s=0,ps=0;
+  if(/premium/i.test(n))s+=60;
+  if(/enhanced/i.test(n))s+=50;
+  for(var k=0;k<pref.length;k++){if(n.indexOf(pref[k])>-1){ps=20-k;break}}
+  s+=ps;
+  if(s>top){top=s;best=v}
+ });
+ return best;
+}
+function fixSpeech(t){
+ return t.replace(/\bscape goat\b/gi,'scapegoat').replace(/\bbussiness\b/gi,'business').replace(/\bno body\b/gi,'nobody').replace(/\bnon sense\b/gi,'nonsense').replace(/\bgood bye\b/gi,'goodbye');
+}
+function speak(t){
+ if(!window.speechSynthesis)return;
+ try{
+  if(!usVoice)usVoice=pickUSVoice();
+  speechSynthesis.cancel();
+  var u=new SpeechSynthesisUtterance(fixSpeech(t));
+  u.lang='en-US';u.rate=0.9;
+  if(usVoice)u.voice=usVoice;
+  speechSynthesis.speak(u);
+ }catch(e){}
+}
+if(window.speechSynthesis)speechSynthesis.onvoiceschanged=function(){usVoice=pickUSVoice()};
+$("say").onclick=function(){speak(D[order[i]][0].join('. '));$("ans").focus()};
+$("list").onclick=function(e){var b=e.target.closest(".spk");if(b)mSay(D[+b.getAttribute("data-n")][0].join('. '))};
+$("again").onclick=function(){start(all())};
+function setSet(n){
+ for(var q=1;q<=23;q++)$("s"+q).setAttribute("aria-pressed",n===q);
+ cur=n;D=SETS[n];
+ $("s1").setAttribute("aria-pressed",n===1);$("s2").setAttribute("aria-pressed",n===2);$("s3").setAttribute("aria-pressed",n===3);
+ $("search").value="";renderList();if(MC[n]){E=D.map(function(x){return [x[0][0],x[1][0]]});mStart()}else if(n===11)vStart();else start(all());tab($("t1").getAttribute("aria-selected")==="true"?1:2);
+}
+$("s1").onclick=function(){setSet(1)};$("s2").onclick=function(){setSet(2)};$("s3").onclick=function(){setSet(3)};$("s4").onclick=function(){setSet(4)};$("s5").onclick=function(){setSet(5)};
+[6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23].forEach(function(k){$("s"+k).onclick=function(){setSet(k)}});
+$("redo").onclick=function(){start(wrong)};
+$("ans").onkeydown=function(e){if(e.key==="Enter"){e.preventDefault();answered?next():check()}};
+document.onkeydown=function(e){if(e.key==="Enter"&&answered&&document.activeElement!==$("next")&&!$("qcard").hidden&&!$("quiz").hidden)next()};
+$("search").oninput=function(){renderList(this.value)};
+var E=[
+['I’m off / I’m leaving','Saya duluan'],
+['Are you leaving soon?','Apakah kamu segera pergi?'],
+['I’m in hurry','Aku buru-buru'],
+['Hurry up!','Cepatan'],
+['I’ll catch you later','Aku akan menyusul nanti'],
+['Could I have a ride?','Boleh nebeng gak?'],
+['Take it or leave it?','Jadi atau enggak sih?'],
+['I don’t know for sure','Aku gak tahu pasti'],
+['I change my mind','Aku berubah pikiran'],
+['Boy oh boy!','Ya ampun'],
+['Who’s inside?','Ada siapa di dalam?'],
+['Anyone there?','Ada orang di sana?'],
+['Say no body!','Jangan bilang siapa-siapa'],
+['Non sense!','Omong kosong / gak masuk akal'],
+['How come?','Kok bisa?'],
+['I’m speechless','Saya tidak bisa berkata-kata'],
+['No harm to try','Gak ada salahnya mencoba'],
+['Don’t think about it too much!','Jangan terlalu dipikirkan'],
+['I’ll do the best','Aku akan melakukan yang terbaik'],
+['Give a big hand!','Beri tepuk tangan']
+];
+SETS[4]=E.map(function(x){return [[x[0]],[x[1]]]});
+SETS[5]=[
+[["ancestor"],["leluhur","nenek moyang"]],
+[["great-grandparents"],["buyut"]],
+[["grandparents"],["eyang"]],
+[["grandfather"],["kakek"]],
+[["grandmother"],["nenek"]],
+[["parents"],["orang tua"]],
+[["stepfather"],["ayah tiri"]],
+[["stepmother"],["ibu tiri"]],
+[["father-in-law"],["ayah mertua"]],
+[["mother-in-law"],["ibu mertua"]],
+[["brother-in-law"],["ipar laki-laki"]],
+[["sister-in-law"],["ipar perempuan"]],
+[["child"],["anak"]],
+[["adopted child"],["anak adopsi"]],
+[["stepchild"],["anak tiri"]],
+[["children"],["anak-anak"]],
+[["son"],["anak laki-laki"]],
+[["daughter"],["anak perempuan"]],
+[["orphan"],["yatim piatu"]],
+[["twin"],["kembar"]],
+[["grandson"],["cucu laki-laki"]],
+[["granddaughter"],["cucu perempuan"]],
+[["cousin"],["sepupu"]],
+[["nephew"],["keponakan laki-laki"]],
+[["niece"],["keponakan perempuan"]],
+[["uncle"],["paman"]],
+[["aunt"],["bibi"]],
+[["lineage"],["silsilah keluarga"]],
+[["descendant"],["keturunan"]],
+[["bride"],["pengantin perempuan"]],
+[["bridegroom"],["pengantin laki-laki"]],
+[["husband"],["suami"]],
+[["wife"],["istri"]],
+[["widow"],["janda"]],
+[["widower"],["duda"]]
+];
+SETS[6]=[
+[['accountant'],['akuntan']],
+[['scientist'],['ilmuwan']],
+[['civil servant'],['PNS']],
+[['engineer'],['insinyur']],
+[['ambassador'],['duta']],
+[['flight attendant'],['pramugari']],
+[['interpreter'],['penafsir']],
+[['entrepreneur'],['pengusaha']],
+[['author'],['penulis']],
+[['craftsman'],['pengrajin']],
+[['carpenter'],['tukang kayu']],
+[['sculptor'],['pemahat']],
+[['architect'],['arsitek']],
+[['designer'],['perancang']],
+[['tailor'],['penjahit']],
+[['judge'],['hakim','juri']],
+[['prosecutor'],['jaksa']],
+[['lawyer'],['pengacara']],
+[['advisor'],['penasehat']],
+[['aide'],['ajudan','bodyguard']],
+[['sheriff'],['kepala polisi']],
+[['surgeon'],['dokter bedah']],
+[['dentist'],['dokter gigi']],
+[['vet'],['dokter hewan']],
+[['beautician'],['ahli kecantikan']],
+[['clerk'],['pramuniaga','penjaga toko']],
+[['cashier'],['kasir']],
+[['waiter'],['pelayan']],
+[['baker'],['pembuat roti']],
+[['peddler'],['pedagang keliling']],
+[['sailor'],['pelaut']],
+[['fisherman'],['nelayan']],
+[['fishmonger'],['penjual ikan']],
+[['barber'],['tukang cukur']],
+[['cobbler'],['tukang sol sepatu']],
+[['bricklayer'],['tukang bangunan']],
+[['blacksmith'],['pandai besi']],
+[['garbageman'],['tukang sampah']],
+[['firefighter'],['pemadam kebakaran']],
+[['mechanic'],['mekanik','montir']]
+];
+SETS[7]=[
+[['located'],['berlokasi']],
+[['border'],['perbatasan']],
+[['remote area'],['daerah pelosok','terpencil']],
+[['downtown'],['pusat kota']],
+[['suburb'],['pinggiran kota']],
+[['capital city'],['ibukota','ibu kota']],
+[['regency'],['kabupaten']],
+[['region'],['wilayah']],
+[['history'],['sejarah']],
+[['inheritance'],['warisan']],
+[['cultural heredity'],['warisan budaya']],
+[['mother language'],['bahasa daerah','bahasa asal']],
+[['interesting place'],['tempat yang menarik']],
+[['traditional dance'],['tarian tradisional']],
+[['traditional food'],['makanan tradisional','makanan khas']],
+[['souvenir'],['oleh-oleh']],
+[['tribe'],['suku']],
+[['clan'],['marga']],
+[['wanderer'],['perantau','pengembara']],
+[['war'],['perang']],
+[['civil war'],['perang saudara']],
+[['mostly'],['kebanyakan']],
+[['moreover'],['selain itu']],
+[['recently'],['baru-baru ini']],
+[['lately'],['akhir-akhir ini']]
+];
+SETS[8]=[
+[['look around'],['melihat sekitar','melihat sekeliling']],
+[['step'],['langkah','melangkah']],
+[['find'],['menemukan']],
+[['pass'],['melewati']],
+[['cross'],['menyeberang']],
+[['prayer place'],['tempat ibadah']],
+[['mosque'],['masjid']],
+[['church'],['gereja']],
+[['housing'],['perumahan']],
+[['dormitory'],['asrama']],
+[['food stall'],['warung makan']],
+[['small local shop'],['toko kelontong']],
+[['street vendor'],['pedagang kaki lima']],
+[['grave'],['kuburan','makam']],
+[['alley'],['gang']],
+[['street'],['jalan']],
+[['paved road'],['jalan beraspal']],
+[['highway'],['jalan raya']],
+[['path'],['jalan setapak']],
+[['rice field','paddy field'],['sawah']],
+[['river'],['sungai']],
+[['bridge'],['jembatan']],
+[['speed bump'],['polisi tidur']],
+[['after that'],['setelah itu']],
+[['then'],['kemudian']],
+[['next'],['selanjutnya']],
+[['before'],['sebelumnya']],
+[['beside'],['di samping']],
+[['between'],['antara']],
+[['behind'],['di belakang']],
+[['in front of'],['di depan']],
+[['around'],['di sekitar']],
+[['distance'],['jarak']],
+[['near'],['dekat']],
+[['far'],['jauh']]
+];
+SETS[9]=[
+['What are you looking at?','Kamu sedang lihat apa?'],
+['You’re a busybody','Kamu kepo deh'],
+['Who knows?','Siapa tahu?'],
+['Have fun!','Bersenang-senanglah'],
+['It sounds good','Kedengarannya bagus'],
+['Not so bad','Lumayan'],
+['Move a bit!','Geser dikit dong'],
+['Go ahead!','Silakan'],
+['Stop complaining!','Berhenti mengeluh'],
+['I’m pissed off','Aku kesal'],
+['I don’t care anymore','Aku gak peduli lagi'],
+['What do you mean?','Apa maksudmu?'],
+['Don’t talk about it!','Jangan bicara tentang itu!'],
+['Just let it go!','Biarkan saja / Lepaskan saja'],
+['Is there anything else?','Ada yang lain / Ada lagi?'],
+['Just wait and see!','Tunggu dan lihat saja nanti!'],
+['It’s hard for me to say it','Berat untukku mengatakannya'],
+['I’ll be right back','Aku akan segera kembali'],
+['We’ll never be apart','Kita tak akan pernah terpisahkan'],
+['There is a will, there is way','Ada kemauan ada jalan']
+].map(function(x){return [[x[0]],[x[1]]]});
+SETS[10]=[
+[['annoying'],['menyebalkan','menjengkelkan']],
+[['boring'],['membosankan']],
+[['arrogant'],['sombong']],
+[['elegant'],['anggun']],
+[['brave','bold'],['berani']],
+[['firm'],['tegas']],
+[['wise'],['bijaksana']],
+[['cheerful'],['ceria']],
+[['careful'],['berhati-hati']],
+[['careless'],['ceroboh']],
+[['accurate'],['teliti']],
+[['fair'],['adil']],
+[['unfair'],['tidak adil']],
+[['partial'],['pilih kasih']],
+[['greedy'],['serakah','rakus']],
+[['coquettish'],['genit']],
+[['spoilt'],['manja']],
+[['fussy','talkative'],['cerewet']],
+[['selfish'],['egois']],
+[['stubborn'],['keras kepala']],
+[['naughty'],['nakal']],
+[['childish'],['kekanak-kanakan']],
+[['cruel'],['kejam','jahat']],
+[['cranky'],['pemarah']],
+[['cynical'],['sinis']],
+[['sensitive'],['sensitif']],
+[['funny'],['lucu menyenangkan']],
+[['diligent'],['rajin']],
+[['lazy'],['malas']],
+[['good','kind'],['baik hati']],
+[['honest'],['jujur']],
+[['humble'],['rendah hati']],
+[['friendly'],['ramah']],
+[['mature'],['dewasa']],
+[['skillful'],['terampil']]
+];
+var VB=[
+['see','saw','seen',['melihat']],
+['eat','ate','eaten',['makan']],
+['give','gave','given',['memberi']],
+['take','took','taken',['mengambil']],
+['do','did','done',['melakukan']],
+['go','went','gone',['pergi']],
+['wear','wore','worn',['memakai']],
+['write','wrote','written',['menulis']],
+['drive','drove','driven',['mengendarai','mengemudi']],
+['choose','chose','chosen',['memilih']],
+['buy','bought','bought',['membeli']],
+['teach','taught','taught',['mengajar']],
+['bring','brought','brought',['membawa']],
+['think','thought','thought',['berpikir']],
+['sleep','slept','slept',['tidur']],
+['keep','kept','kept',['menjaga']],
+['feel','felt','felt',['merasa']],
+['leave','left','left',['meninggalkan']],
+['send','sent','sent',['mengirim']],
+['say','said','said',['mengatakan']],
+['pay','paid','paid',['membayar']],
+['sell','sold','sold',['menjual']],
+['tell','told','told',['menceritakan']],
+['run','ran','run',['berlari']],
+['come','came','come',['datang']]
+];
+SETS[11]=VB.map(function(v){return [[v[0]+', '+v[1]+', '+v[2]],v[3]]});
+SETS[12]=[
+['Watch out!','Awas!'],
+['Be careful on the way!','Hati-hati di jalan'],
+['Sorry, I didn’t mean to','Maaf, aku gak bermaksud'],
+['It doesn’t matter','Gak masalah'],
+['I’m sorry to hear that','Turut sedih mendengarnya'],
+['Chin up!','Yang tabah ya'],
+['Take it easy!','Santai aja!'],
+['Do you wanna come along?','Kamu mau ikut gak?'],
+['Wait a minute!','Tunggu sebentar!'],
+['Don’t take too long!','Jangan lama-lama'],
+['Don’t disturb me!','Jangan ganggu aku!'],
+['Don’t be indecisive!','Jangan plin-plan!'],
+['I’m sick of this','Aku muak'],
+['Nothing last forever','Tak ada yang abadi'],
+['Keep in touch!','Tetap berkabar']
+].map(function(x){return [[x[0]],[x[1]]]});
+SETS[13]=[
+[['grade'],['kelas','tingkatan']],
+[['course'],['mata pelajaran']],
+[['tuition','school fee'],['SPP']],
+[['state school'],['sekolah negeri']],
+[['private school'],['sekolah swasta']],
+[['truant'],['pembolos']],
+[['play truant'],['membolos']],
+[['set against'],['adu domba']],
+[['get away'],['melarikan diri']],
+[['scape goat'],['kambing hitam']],
+[['punish'],['menghukum']],
+[['punishment'],['hukuman']],
+[['cheat'],['menyontek']],
+[['interrupt'],['pemotong pembicaraan']],
+[['contribute'],['berkontribusi']],
+[['pursuit'],['pengejaran']],
+[['equalize'],['menyetarakan']],
+[['equal'],['sama','setara']],
+[['achieve'],['mencapai']],
+[['achievement'],['pencapaian']],
+[['pass'],['lulus']],
+[['graduate'],['lulus sekolah']],
+[['graduation ceremony'],['wisuda']],
+[['undergraduate'],['S1']],
+[['postgraduate'],['S2']]
+];
+SETS[14]=[
+[['praise'],['memuji']],
+[['urge'],['mendesak']],
+[['distribute'],['mendistribusikan']],
+[['entrust'],['mempercayakan']],
+[['obligate'],['mewajibkan']],
+[['criticize'],['mengkritik']],
+[['admonish'],['menegur']],
+[['examine'],['menguji']],
+[['burden'],['membebani']],
+[['complicate'],['mempersulit']],
+[['accelerate'],['mempercepat']],
+[['smarten'],['mencerdaskan']],
+[['imitate'],['meniru']],
+[['abuse'],['menyalahgunakan']],
+[['give in'],['mengalah']],
+[['give up'],['menyerah']],
+[['fondle'],['membelai']],
+[['spoil'],['memanjakan']],
+[['guarantee'],['menjamin']],
+[['rely on'],['mengandalkan']],
+[['change'],['mengubah']],
+[['copy'],['menyalin']],
+[['state'],['menyatakan']],
+[['imagine'],['membayangkan']],
+[['accept'],['menerima']]
+];
+SETS[15]=[
+[['attempt'],['mencoba']],
+[['memorize'],['menghafal']],
+[['develop'],['mengembangkan']],
+[['convey'],['menyampaikan']],
+[['elicit'],['memperoleh']],
+[['cite'],['mengutip']],
+[['invite'],['mengundang']],
+[['persuade'],['membujuk']],
+[['attend'],['menghadiri']],
+[['prohibit'],['melarang']],
+[['cause'],['menyebabkan']],
+[['approach'],['mendekati']],
+[['campaign'],['berkampanye']],
+[['apply for a job'],['melamar pekerjaan']],
+[['job application'],['lamaran pekerjaan']],
+[['job placement'],['penempatan kerja']],
+[['requirement'],['persyaratan']],
+[['recruitment'],['perekrutan']],
+[['select'],['memilih']],
+[['election'],['pemilihan']],
+[['occupation'],['jabatan']],
+[['salary'],['gaji']],
+[['wage'],['upah']],
+[['dignity'],['martabat']],
+[['prestige'],['gengsi']]
+];
+SETS[16]=[
+['Act your age!','Bertingkahlah sesuai usiamu'],
+['You’re just a copycat','Kamulah peniru'],
+['Mind your own bussiness!','Urus urusanmu sendiri'],
+['Use your common sense!','Gunakan akal sehatmu'],
+['Mind your words!','Jaga bicaramu'],
+['Don’t look me down!','Jangan meremehkanku'],
+['I see your true color','Aku tahu sifat aslimu'],
+['Don’t bother yourself!','Jangan repot-repot'],
+['I’m used to do that','Aku terbiasa melakukannya'],
+['It means a lot for me','Itu sangat berarti bagiku'],
+['It’s too good to be true','Terlalu indah buat nyata'],
+['I hate to say good bye','Aku benci perpisahan'],
+['Keep your promise!','Tepati janjimu'],
+['You are really something','Kamu ada-ada saja'],
+['We are in the same boat','Kita senasib']
+].map(function(x){return [[x[0]],[x[1]]]});
+SETS[17]=[
+[['teenager'],['remaja']],
+[['juvenile delinquency'],['kenakalan remaja']],
+[['adult'],['dewasa']],
+[['affection'],['kasih sayang']],
+[['attention'],['perhatian']],
+[['protection'],['perlindungan']],
+[['protective'],['melindungi']],
+[['awry'],['serba salah']],
+[['guilty'],['berdosa']],
+[['upset'],['kecewa']],
+[['envy'],['iri']],
+[['cry over'],['menangisi']],
+[['divorce'],['bercerai']],
+[['close'],['dekat']],
+[['effect'],['pengaruh']],
+[['impact'],['dampak']],
+[['day care'],['tempat penitipan anak']],
+[['orphanage'],['panti asuhan']],
+[['baby sitter'],['pengasuh anak']],
+[['birth rate'],['angka kelahiran']],
+[['violence'],['kekerasan']],
+[['domestic violence'],['KDRT']],
+[['mental health'],['kesehatan mental']],
+[['life insurance'],['asuransi jiwa']],
+[['take insurance'],['mengasuransikan']]
+];
+SETS[18]=[
+[['reduce'],['mengurangi']],
+[['reuse'],['menggunakan kembali']],
+[['recycle'],['mendaur ulang']],
+[['river bank'],['tepi sungai']],
+[['dam'],['bendungan']],
+[['drainage'],['saluran air']],
+[['global warming'],['pemanasan global']],
+[['climate change'],['perubahan iklim']],
+[['green house effect'],['efek rumah kaca']],
+[['weather'],['cuaca']],
+[['disaster'],['bencana']],
+[['flood'],['banjir']],
+[['storm'],['badai']],
+[['earthquake'],['gempa bumi']],
+[['pollution'],['polusi']],
+[['polluted'],['tercemar']],
+[['contaminated'],['terkontaminasi']],
+[['waste'],['limbah']],
+[['trash'],['sampah (kering)']],
+[['garbage','rubbish'],['sampah (basah)']],
+[['trash can'],['tong sampah']],
+[['fossil fuel'],['bahan bakar fosil']],
+[['biodiversity'],['keanekaragaman hayati']],
+[['environmentally-friendly'],['ramah lingkungan']],
+[['eco warrior'],['pejuang lingkungan']]
+];
+SETS[19]=[
+[['digestion'],['pencernaan']],
+[['metabolism'],['metabolisme']],
+[['blood circulatory'],['peredaran darah']],
+[['healthy lifestyle'],['pola hidup sehat']],
+[['appetite'],['nafsu makan']],
+[['diet'],['pola makan']],
+[['vegan'],['anti produk hewan']],
+[['raw food'],['makanan mentah']],
+[['nutrition'],['nutrisi']],
+[['fat'],['berlemak']],
+[['greasy'],['berminyak']],
+[['salty'],['asin']],
+[['nutritious'],['bergizi']],
+[['poisonous'],['beracun']],
+[['symptom'],['gejala']],
+[['sweaty'],['berkeringat']],
+[['stretch'],['merenggangkan']],
+[['speed up'],['mempercepat']],
+[['strengthen'],['memperkuat']],
+[['weaken'],['melemahkan']],
+[['relieve'],['meredakan']],
+[['jog'],['lari kecil']],
+[['cycle','bike'],['bersepeda']],
+[['swim'],['berenang']],
+[['habituate'],['membiasakan']]
+];
+SETS[20]=[
+['Glad to see you!','Senang bertemu denganmu'],
+['What’s going on?','Ada apa'],
+['No offense!','Jangan tersinggung'],
+['Feel free!','Jangan sungkan'],
+['First come first served!','Siapa cepat dia dapat!'],
+['I don’t think so','Aku tidak berpikir begitu'],
+['Don’t block my sight!','Jangan halangi pandanganku'],
+['Don’t take it personal!','Jangan diambil hati'],
+['Do it by yourself!','Lakukanlah sendiri!'],
+['Take care of yourself!','Jaga dirimu'],
+['Wish me luck!','Doakan aku berhasil'],
+['I pray for you','Aku mendoakanmu'],
+['Congratulation on your success!','Selamat atas kesuksesanmu'],
+['I will always be there, rain or shine','Aku akan selalu ada apapun yang terjadi'],
+['A friend in need is a friend indeed','Teman yang sejati adalah teman yang selalu ada']
+].map(function(x){return [[x[0]],[x[1]]]});
+SETS[21]=[
+[['society'],['masyarakat']],
+[['citizen'],['warga negara']],
+[['villager'],['warga desa']],
+[['pedestrian'],['pejalan kaki']],
+[['interest'],['tertarik','minat']],
+[['choice'],['pilihan']],
+[['prejudicial'],['merugikan']],
+[['beneficial'],['bermanfaat']],
+[['profitable'],['menguntungkan']],
+[['affordable'],['terjangkau']],
+[['pricey'],['mahal']],
+[['inexpensive'],['murah']],
+[['wasteful'],['boros']],
+[['sophisticated'],['canggih']],
+[['legal'],['resmi']],
+[['illegal'],['tidak resmi']],
+[['site'],['situs']],
+[['search'],['mencari']],
+[['spread'],['menyebarkan']],
+[['upload'],['mengunggah']],
+[['upgrade'],['meningkatkan']],
+[['entertain'],['menghibur']],
+[['create'],['menciptakan']],
+[['creativity'],['kreativitas']],
+[['creator'],['pencipta']]
+];
+SETS[22]=[
+[['utilize'],['memanfaatkan']],
+[['facilitate'],['memfasilitasi']],
+[['strive for'],['mengusahakan','memperjuangkan']],
+[['enlarge'],['memperbesar','memperluas']],
+[['earn'],['menghasilkan']],
+[['ease'],['mempermudah']],
+[['participate'],['ikut serta']],
+[['support'],['mendukung']],
+[['train'],['berlatih']],
+[['deny'],['membantah']],
+[['offer'],['menawarkan']],
+[['invest'],['menanam modal']],
+[['inform'],['memberitahu','menginformasikan']],
+[['receive'],['menerima']],
+[['cooperate'],['bekerja sama']],
+[['aim'],['bertujuan']],
+[['indicate'],['menandakan']],
+[['prove'],['membuktikan']],
+[['establish'],['mendirikan']],
+[['purchase'],['membeli']],
+[['submit'],['menyerahkan']],
+[['dedicate'],['mengabdi']],
+[['encourage'],['mendorong']],
+[['assist'],['membantu']],
+[['require'],['membutuhkan']]
+];
+SETS[23]=[
+['It’s just a piece of cake!','Gampang banget / Mudah sekali'],
+['Let’s catch up!','Ayo ketemuan'],
+['Don’t be cocky!','Jangan GR / Jangan sombong'],
+['Don’t get me wrong!','Jangan salah paham'],
+['Come join us!','Ayo gabung'],
+['I’m in trouble.','Aku dalam masalah'],
+['Do you know what I mean?','Apakah kamu tahu apa yang aku maksud?'],
+['I’m sorry, I don’t know what to say.','Aku tidak tahu mau ngomong apa'],
+['I didn’t catch what you said.','Aku tidak paham apa yang kamu bilang'],
+['Could you say that again, please?','Bisakah kamu ucapkan lagi'],
+['Get out of here!','Pergi dari sini'],
+['You make my day!','Kamu menghiburku'],
+['That’s a great idea!','Itu ide bagus'],
+['Break a leg!','Semangat'],
+['Thanks a bunch!','Terima kasih banyak']
+].map(function(x){return [[x[0]],[x[1]]]});
+var MC={4:1,9:1,12:1,16:1,20:1,23:1};
+var PARTS={1:[6,7,8,9],2:[1,2,3,4],3:[5,10,11,12],4:[13,14,15,16],5:[17,18,19,20],6:[21,22,23]};
+var TITLES={1:'Vocabulary Part 1 👍🏻',2:'Vocabulary Part 2 💪🏻',3:'Vocabulary Part 3 🫰🏻',4:'Vocabulary Part 4 🤟🏻',5:'Vocabulary Part 5 🫶🏻',6:'Vocabulary Part 6 🙌🏻'};
+var mOrder=[],mi=0,mRight=0,mWrong=[],mLocked=false,mEn=true;
+function mSay(t){speak(t.replace(/’/g,"'").replace(/\s*\/\s*/g,'. '))}
+function mStart(list){
+ var src=list||E.map(function(x,k){return k});
+ mOrder=src.slice();
+ for(var k=mOrder.length-1;k>0;k--){var j=Math.floor(Math.random()*(k+1));var t=mOrder[k];mOrder[k]=mOrder[j];mOrder[j]=t}
+ mi=0;mRight=0;mWrong=[];
+ $('mdone').hidden=true;$('mcard').hidden=false;mShow();
+}
+function mShow(){
+ mLocked=false;var e=E[mOrder[mi]];
+ $('mpos').textContent='Soal '+(mi+1)+' dari '+mOrder.length;
+ $('mscore').textContent='Benar: '+mRight;
+ $('mprog').style.width=(mi/mOrder.length*100)+'%';
+ $('mprompt').textContent=mEn?e[0]:e[1];
+ $('mask').textContent=mEn?'Apa arti ekspresi ini?':'Apa bahasa Inggris dari ekspresi ini?';
+ var s=mEn?1:0,opts=[{t:e[s],c:1}],used=[mOrder[mi]];
+ while(opts.length<3){
+  var o2=Math.floor(Math.random()*E.length);
+  if(used.indexOf(o2)>-1||opts.some(function(x){return x.t===E[o2][s]}))continue;
+  used.push(o2);opts.push({t:E[o2][s],c:0});
+ }
+ for(var k=opts.length-1;k>0;k--){var j=Math.floor(Math.random()*(k+1));var t=opts[k];opts[k]=opts[j];opts[j]=t}
+ var h='';
+ opts.forEach(function(o){h+='<button class="opt" data-c="'+o.c+'">'+o.t+'</button>'});
+ $('opts').innerHTML=h;
+ $('mfb').innerHTML='';$('mfb').className='';$('mnext').hidden=true;
+ $('msay').hidden=!mEn;
+ if(mEn)mSay(e[0]);
+}
+$('opts').onclick=function(ev){
+ var b=ev.target.closest('.opt');
+ if(!b||mLocked)return;
+ mLocked=true;
+ var ok=b.getAttribute('data-c')==='1';
+ if(ok)mRight++;else mWrong.push(mOrder[mi]);
+ b.classList.add(ok?'ok':'no');
+ if(!ok){[].forEach.call($('opts').children,function(x){if(x.getAttribute('data-c')==='1')x.classList.add('ok')})}
+ $('mscore').textContent='Benar: '+mRight;
+ $('mfb').className='fb '+(ok?'ok':'no');
+ $('mfb').textContent=ok?'Benar!':'Belum tepat. Jawaban yang benar ditandai hijau.';
+ $('mnext').hidden=false;$('msay').hidden=false;if(!mEn)mSay(E[mOrder[mi]][0]);$('mnext').focus();
+};
+$('mnext').onclick=function(){
+ mi++;
+ if(mi>=mOrder.length){
+  $('mprog').style.width='100%';$('mcard').hidden=true;$('mdone').hidden=false;
+  $('mfinal').textContent=mRight+' dari '+mOrder.length;
+  $('mfinalmsg').textContent=mWrong.length?'Masih ada '+mWrong.length+' ekspresi yang perlu diulang.':'Semua jawaban benar. Kerja bagus!';
+  $('mredo').hidden=!mWrong.length;
+ }else mShow();
+};
+$('msay').onclick=function(){mSay(E[mOrder[mi]][0])};
+$('magain').onclick=function(){mStart()};
+$('mredo').onclick=function(){mStart(mWrong)};
+function mDir(en){mEn=en;$('md1').setAttribute('aria-pressed',en);$('md2').setAttribute('aria-pressed',!en);mStart()}
+$('md1').onclick=function(){mDir(true)};$('md2').onclick=function(){mDir(false)};
+function openPart(p){
+ $('home').hidden=true;$('part2').hidden=false;window.scrollTo(0,0);
+ for(var q=1;q<=23;q++)$('s'+q).hidden=PARTS[p].indexOf(q)<0;
+ $('ptitle').textContent=TITLES[p];
+ setSet(PARTS[p][0]);
+}
+
+var vOrder=[],vi=0,vRight=0,vWrong=[],vLocked=false,vEn=true,vShuf=[];
+function vWarn(m){$('vfb').className='fb no';$('vfb').textContent=m}
+function matchAny(v,list,f){var parts=v.split(/[\/,;&]|\s+dan\s+|\s+atau\s+/).map(f).filter(Boolean),acc=list.map(f);return parts.length>0&&parts.every(function(p,n){return acc.indexOf(p)>-1&&parts.indexOf(p)===n})}
+function vStart(list){
+ var src=list||VB.map(function(x,k){return k});
+ vOrder=src.slice();
+ for(var k=vOrder.length-1;k>0;k--){var j=Math.floor(Math.random()*(k+1));var t=vOrder[k];vOrder[k]=vOrder[j];vOrder[j]=t}
+ vi=0;vRight=0;vWrong=[];
+ $('vdone').hidden=true;$('vcard').hidden=false;vShow();
+}
+function vShow(){
+ vLocked=false;var v=VB[vOrder[vi]],h='';
+ $('vpos').textContent='Kata '+(vi+1)+' dari '+vOrder.length;
+ $('vscore').textContent='Benar: '+vRight;
+ $('vprog').style.width=(vi/vOrder.length*100)+'%';
+ $('vfb').innerHTML='';$('vfb').className='';
+ $('vnext').hidden=true;$('vcheck').hidden=false;$('vshow').hidden=false;
+ if(vEn){
+  vShuf=[0,1,2];
+  do{for(var a=2;a>0;a--){var b=Math.floor(Math.random()*(a+1));var c=vShuf[a];vShuf[a]=vShuf[b];vShuf[b]=c}}while(vShuf.join()==='0,1,2');
+  $('vask').textContent='Tentukan V1, V2, V3 dari tiga kata ini, lalu tulis artinya:';
+  vShuf.forEach(function(r){
+   h+='<div class="vrow"><span class="vform">'+v[r]+'</span><select class="vsel" aria-label="Bentuk '+v[r]+'"><option value="">Pilih</option><option value="0">V1</option><option value="1">V2</option><option value="2">V3</option></select></div>';
+  });
+  h+='<input type="text" id="vmean" placeholder="Arti dalam bahasa Indonesia" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Arti">';
+  $('vsay').hidden=false;
+ }else{
+  $('vask').textContent='Tulis V1, V2, dan V3 dalam bahasa Inggris dari:';
+  h+='<div class="q">'+v[3].join(' / ')+'</div>';
+  ['V1','V2','V3'].forEach(function(l){h+='<input type="text" class="vin" placeholder="'+l+'" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="'+l+'">'});
+  $('vsay').hidden=true;
+ }
+ $('vbody').innerHTML=h;
+ if(vEn)mSay(vShuf.map(function(r){return v[r]}).join('. '));
+ else $('vbody').querySelector('input').focus();
+}
+function vFinish(ok,msg){
+ vLocked=true;var v=VB[vOrder[vi]];
+ if(ok)vRight++;else vWrong.push(vOrder[vi]);
+ $('vscore').textContent='Benar: '+vRight;
+ $('vfb').className='fb '+(ok?'ok':'no');
+ $('vfb').innerHTML=msg+' <b>V1 '+v[0]+' · V2 '+v[1]+' · V3 '+v[2]+' · '+v[3].join(' / ')+'</b>';
+ [].forEach.call($('vbody').querySelectorAll('input,select'),function(x){x.disabled=true});
+ $('vcheck').hidden=true;$('vshow').hidden=true;$('vnext').hidden=false;$('vsay').hidden=false;
+ if(!vEn)mSay(v[0]+'. '+v[1]+'. '+v[2]);
+ $('vnext').focus();
+}
+function vCheck(){
+ if(vLocked)return;
+ var v=VB[vOrder[vi]],ok;
+ if(vEn){
+  var sels=$('vbody').querySelectorAll('.vsel'),ch=[],mean=$('vmean').value;
+  for(var n=0;n<sels.length;n++){if(sels[n].value===''){vWarn('Pilih V1, V2, atau V3 untuk setiap kata.');return}ch.push(+sels[n].value)}
+  if(!mean.trim()){vWarn('Tulis artinya dulu.');return}
+  var formsOk=ch.slice().sort().join()==='0,1,2'&&ch.every(function(r,n){return v[r]===v[vShuf[n]]});
+  var meanOk=matchAny(mean,v[3],normId)||matchAny(mean.replace(/\s+/g,'/'),v[3],normId);
+  ok=formsOk&&meanOk;
+ }else{
+  var vals=[].map.call($('vbody').querySelectorAll('.vin'),function(x){return x.value});
+  if(vals.some(function(x){return !x.trim()})){vWarn('Isi V1, V2, dan V3 dulu.');return}
+  ok=vals.every(function(x,n){return norm(x)===norm(v[n])});
+ }
+ vFinish(ok,ok?'Benar!':'Belum tepat. Jawaban:');
+}
+$('vcheck').onclick=vCheck;
+$('vshow').onclick=function(){if(!vLocked)vFinish(false,'Jawaban:')};
+$('vsay').onclick=function(){var v=VB[vOrder[vi]];mSay(vLocked?v[0]+'. '+v[1]+'. '+v[2]:vShuf.map(function(r){return v[r]}).join('. '))};
+$('vnext').onclick=function(){
+ vi++;
+ if(vi>=vOrder.length){
+  $('vprog').style.width='100%';$('vcard').hidden=true;$('vdone').hidden=false;
+  $('vfinal').textContent=vRight+' dari '+vOrder.length;
+  $('vfinalmsg').textContent=vWrong.length?'Masih ada '+vWrong.length+' kata yang perlu diulang.':'Semua jawaban benar. Kerja bagus!';
+  $('vredo').hidden=!vWrong.length;
+ }else vShow();
+};
+$('vagain').onclick=function(){vStart()};$('vredo').onclick=function(){vStart(vWrong)};
+function vDir(en){vEn=en;$('vd1').setAttribute('aria-pressed',en);$('vd2').setAttribute('aria-pressed',!en);vStart()}
+$('vd1').onclick=function(){vDir(true)};$('vd2').onclick=function(){vDir(false)};
+$('vbody').onkeydown=function(e){if(e.key==='Enter'&&!vLocked){e.preventDefault();vCheck()}};
+$('back').onclick=function(){if(window.speechSynthesis)speechSynthesis.cancel();$('part2').hidden=true;$('home').hidden=false;window.scrollTo(0,0)};
+renderList();
+
+var allowedVocab=[2,3,13,14,15,17,21,22,9,4,12,16,20,23];
+function chooseVocab(n){
+  $('home').hidden=true;
+  $('part2').hidden=false;
+  $('ptitle').textContent=$('s'+n).textContent;
+  for(var q=1;q<=23;q++) $('s'+q).hidden=allowedVocab.indexOf(q)<0;
+  setSet(n);
+  window.scrollTo(0,0);
+}
+$('pick5').onclick=function(){chooseVocab(2)};
+$('pick6').onclick=function(){chooseVocab(3)};
+$('pick10').onclick=function(){chooseVocab(13)};
+$('pick11').onclick=function(){chooseVocab(14)};
+$('pick12').onclick=function(){chooseVocab(15)};
+$('pick13').onclick=function(){chooseVocab(17)};
+$('pick16').onclick=function(){chooseVocab(21)};
+$('pick17').onclick=function(){chooseVocab(22)};
+$('pickDE1').onclick=function(){chooseVocab(9)};
+$('pickDE2').onclick=function(){chooseVocab(4)};
+$('pickDE3').onclick=function(){chooseVocab(12)};
+$('pickDE4').onclick=function(){chooseVocab(16)};
+$('pickDE5').onclick=function(){chooseVocab(20)};
+$('pickDE6').onclick=function(){chooseVocab(23)};
+</script>
+</body>
+</html>
